@@ -11,6 +11,7 @@ import { loadData, type Data } from "./data";
 import { parseFilters, writeFilters } from "./filters";
 import { foldHistory, realDots } from "./fold";
 import { forecast } from "./forecast";
+import { parseDetail, visibleDots } from "./visible";
 import { matches } from "./match";
 import { busiestMonths, deadlinePattern, medianLead, shareAhead, stillPosting } from "./stats";
 import { MONTH_PX, renderTimeline, scrollToDate, type Row } from "./timeline";
@@ -29,6 +30,7 @@ const windowEnd = addDays(today, 548);
 let data: Data;
 let filters: Filters;
 let rowsMode: "institution" | "country" = "institution";
+let showDetail = false;
 
 const andList = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -106,9 +108,9 @@ function summary(open: Dot[]): void {
 function legend(): void {
   const sel = filters.fields;
   const items: [string, string, string][] = [
-    ["closed", COLOURS.closed, "Closed position"],
+    ...(showDetail ? [["closed", COLOURS.closed, "Closed position"] as [string, string, string]] : []),
     ["open", COLOURS.open, "Open now, select to apply"],
-    ["expected", COLOURS.open, "Expected, from past years"],
+    ...(showDetail ? [["expected", COLOURS.open, "Expected, from past years"] as [string, string, string]] : []),
   ];
   const parts = items.map(([k, c, t]) => `<span class="key key-${k}"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="${k === "open" ? 5 : 4}" ${k === "expected" ? `fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="2 2"` : `fill="${c}"`}/>${k === "open" ? `<circle cx="10" cy="10" r="8" fill="none" stroke="${c}" stroke-width="1.5"/>` : ""}</svg>${t}</span>`);
   parts.push(`<span class="key"><svg width="26" height="14" aria-hidden="true"><path d="M0 14 C6 14 8 3 13 3 S20 14 26 14Z" fill="#dbe6f4"/></svg>Usual activity in past years</span>`);
@@ -128,7 +130,9 @@ function render(): void {
   const real = realDots(data.positions, filters, today);
   const open = real.filter((d) => d.state === "open");
   const ghosts = foldHistory(data.history, filters, windowStart, today);
-  const { rows, insufficient } = buildRows(open, [...ghosts, ...real]);
+  const built = buildRows(open, [...ghosts, ...real]);
+  const rows = built.rows.map((r) => ({ ...r, dots: visibleDots(r.dots, showDetail) }));
+  const insufficient = built.insufficient && showDetail;
   summary(open);
   legend();
   $("note").hidden = !insufficient;
@@ -143,7 +147,7 @@ function closeCard(): void { $("card").hidden = true; }
 
 function update(next: Partial<Filters>): void {
   filters = { ...filters, ...next };
-  history.replaceState(null, "", "?" + writeFilters(filters) + (rowsMode === "country" ? "&rows=country" : ""));
+  history.replaceState(null, "", "?" + writeFilters(filters) + (rowsMode === "country" ? "&rows=country" : "") + (showDetail ? "&d=1" : ""));
   syncControls();
   render();
 }
@@ -155,6 +159,7 @@ function syncControls(): void {
   ($("year-from") as HTMLSelectElement).value = String(filters.years[0]);
   ($("year-to") as HTMLSelectElement).value = String(filters.years[1]);
   document.querySelectorAll<HTMLInputElement>("input[name=rows]").forEach((i) => { i.checked = i.value === rowsMode; });
+  ($("detail") as HTMLInputElement).checked = showDetail;
 }
 
 function buildControls(): void {
@@ -190,6 +195,8 @@ function buildControls(): void {
   document.querySelectorAll<HTMLInputElement>("input[name=rows]").forEach((i) =>
     i.addEventListener("change", () => { rowsMode = i.value as typeof rowsMode; update({}); }));
 
+  $("detail").addEventListener("change", (e) => { showDetail = (e.target as HTMLInputElement).checked; update({}); });
+
   const plot = $("plot");
   const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("prev").addEventListener("click", () => plot.scrollBy({ left: -MONTH_PX, behavior: smooth ? "smooth" : "auto" }));
@@ -209,6 +216,7 @@ async function main(): Promise<void> {
   const url = new URL(location.href);
   filters = parseFilters(url, data.history.years, today, data.fields.map((f) => f.id));
   rowsMode = url.searchParams.get("rows") === "country" ? "country" : "institution";
+  showDetail = parseDetail(url);
   $("updated").textContent = new Date(data.generated + "T00:00:00Z")
     .toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   $("since").textContent = String(data.history.years[0]);
