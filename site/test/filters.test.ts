@@ -36,3 +36,14 @@ describe("colourFor", () => {
     expect(COLOURS.closed).toBe("#b9b6ae");
   });
 });
+
+describe("untrusted URL input", () => {
+  it("drops unknown field ids so nothing from the URL reaches the page as markup", () => {
+    const url = new URL("https://x.org/?f=nlp,<img src=x onerror=alert(1)>&y=2023-2025");
+    expect(parseFilters(url, [2016, 2026], "2026-12-16", ["nlp", "speech"]).fields).toEqual(["nlp"]);
+  });
+
+  it("puts reversed years in order", () => {
+    expect(parseFilters(new URL("https://x.org/?y=2025-2020"), [2016, 2026], "2026-12-16", []).years).toEqual([2020, 2025]);
+  });
+});

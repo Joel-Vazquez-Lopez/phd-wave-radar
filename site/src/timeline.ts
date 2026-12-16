@@ -53,7 +53,7 @@ export function renderTimeline(labels: HTMLElement, plot: HTMLElement, rows: Row
 
   plot.replaceChildren();
   const svg = d3.select(plot).append("svg").attr("width", width).attr("height", height)
-    .attr("role", "img").attr("aria-label", "Timeline of PhD positions by month");
+    .attr("role", "group").attr("aria-label", "Timeline of PhD positions by month. Open positions can be selected with Tab and Enter.");
 
   // month bands and labels
   const months = d3.utcMonths(date(o.windowStart), date(o.windowEnd));
@@ -104,7 +104,7 @@ export function renderTimeline(labels: HTMLElement, plot: HTMLElement, rows: Row
 
     sel.filter((d) => !!d.position)
       .attr("tabindex", (d) => (d.state === "open" ? 0 : null))
-      .attr("role", "button")
+      .attr("role", (d) => (d.state === "open" ? "button" : null))
       .attr("aria-label", (d) => o.describe(d))
       .on("click", (_, d) => o.onOpen(d))
       .on("keydown", (e: KeyboardEvent, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o.onOpen(d); } });

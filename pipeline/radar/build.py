@@ -25,7 +25,7 @@ REFRESH_MONTHS = 2
 
 
 PHD_RE = re.compile(r"ph\.?d|doktorand|doctoral|forskarutbild|forskarstuderande|licentiat", re.I)
-OTHER_RE = re.compile(r"post-?doc|lektor|forskare|researcher|analytiker|adjunkt|professor|ingenjör|engineer", re.I)
+OTHER_RE = re.compile(r"post-?do[ck]|lektor|forskare|researcher|analytiker|adjunkt|professor|ingenjör|engineer", re.I)
 
 
 def is_phd(title: str) -> bool:

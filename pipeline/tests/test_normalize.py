@@ -44,3 +44,15 @@ def test_last_publication_date_used_when_deadline_missing():
     h["application_deadline"] = None
     h["last_publication_date"] = "2016-04-20T23:59:59"
     assert normalize(h, INST, TAX).deadline == "2016-04-20"
+
+
+def test_apply_url_without_scheme_gets_https():
+    h = hit()
+    h["application_details"] = {"url": "www.slu.se/ny-doktorand"}
+    assert normalize(h, INST, TAX).apply_url == "https://www.slu.se/ny-doktorand"
+
+
+def test_non_http_apply_url_dropped():
+    h = hit()
+    h["application_details"] = {"url": "javascript:alert(1)"}
+    assert normalize(h, INST, TAX).apply_url is None

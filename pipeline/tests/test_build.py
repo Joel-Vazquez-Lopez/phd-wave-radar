@@ -45,3 +45,8 @@ def test_is_phd_filters_other_roles():
     assert not build.is_phd("PostDoc position in AM alloy performance")
     assert not build.is_phd("Lektor till Akalla Grundskola")
     assert not build.is_phd("Forskare eller senior analytiker inom strategisk cyber")
+
+
+def test_is_phd_drops_swedish_postdoc():
+    assert not build.is_phd("POSTDOKTOR I CIVILRÄTT")
+    assert not build.is_phd("Postdoktor i fysik")

@@ -1,11 +1,25 @@
 """JobTech hit → Position."""
 from __future__ import annotations
 
+import re
+
 from radar.extract.deadline import extract_deadline
 from radar.extract.fields import classify_rules, pick
 from radar.extract.language import detect_lang
 from radar.institutions import InstitutionIndex
 from radar.schema import Position
+
+
+def _web_url(u: str | None) -> str | None:
+    """http(s) links only; employer-typed links like "www.x.se/a" get https://."""
+    u = (u or "").strip()
+    if not u:
+        return None
+    if re.match(r"https?://", u, re.I):
+        return u
+    if re.match(r"^[\w-]+(\.[\w-]+)+(/|$)", u):
+        return "https://" + u
+    return None
 
 
 def normalize(hit: dict, inst: InstitutionIndex, taxonomy: list[dict]) -> Position:
@@ -29,7 +43,7 @@ def normalize(hit: dict, inst: InstitutionIndex, taxonomy: list[dict]) -> Positi
         # 2017 records lack application_deadline; their last_publication_date is the deadline
         deadline=extract_deadline(hit.get("application_deadline") or hit.get("last_publication_date"), text, posted),
         url=hit.get("webpage_url") or "",
-        apply_url=((hit.get("application_details") or {}).get("url")) or None,
+        apply_url=_web_url((hit.get("application_details") or {}).get("url")),
         n_positions=hit.get("number_of_vacancies") or 1,
         snippet=text[:300],
     )

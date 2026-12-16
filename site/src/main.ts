@@ -112,10 +112,16 @@ function legend(): void {
   ];
   const parts = items.map(([k, c, t]) => `<span class="key key-${k}"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="${k === "open" ? 5 : 4}" ${k === "expected" ? `fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="2 2"` : `fill="${c}"`}/>${k === "open" ? `<circle cx="10" cy="10" r="8" fill="none" stroke="${c}" stroke-width="1.5"/>` : ""}</svg>${t}</span>`);
   parts.push(`<span class="key"><svg width="26" height="14" aria-hidden="true"><path d="M0 14 C6 14 8 3 13 3 S20 14 26 14Z" fill="#dbe6f4"/></svg>Usual activity in past years</span>`);
+  $("legend").innerHTML = parts.join(""); // static markup only
   if (sel.length >= 2 && sel.length <= 3) {
-    sel.forEach((f, i) => parts.push(`<span class="key"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="5" fill="${COLOURS.topics[i]}"/></svg>${data.fields.find((x) => x.id === f)?.label ?? f}</span>`));
+    sel.forEach((f, i) => {
+      const key = document.createElement("span");
+      key.className = "key";
+      key.innerHTML = `<svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="5" fill="${COLOURS.topics[i]}"/></svg>`;
+      key.append(data.fields.find((x) => x.id === f)?.label ?? "");
+      $("legend").append(key);
+    });
   }
-  $("legend").innerHTML = parts.join("");
 }
 
 function render(): void {
@@ -201,7 +207,7 @@ async function main(): Promise<void> {
     return;
   }
   const url = new URL(location.href);
-  filters = parseFilters(url, data.history.years, today);
+  filters = parseFilters(url, data.history.years, today, data.fields.map((f) => f.id));
   rowsMode = url.searchParams.get("rows") === "country" ? "country" : "institution";
   $("updated").textContent = new Date(data.generated + "T00:00:00Z")
     .toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
