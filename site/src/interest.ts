@@ -36,6 +36,13 @@ export function safeReadEmbeddings(buf: ArrayBuffer): Embeddings | null {
   return readEmbeddings(buf);
 }
 
+/** The interest text goes in the URL fragment: it stays in the browser, even on reload. */
+export const interestHash = (t: string): string => (t ? "#i=" + encodeURIComponent(t) : "");
+export function readInterestHash(hash: string): string {
+  const m = /^#i=(.*)$/.exec(hash);
+  try { return m ? decodeURIComponent(m[1]) : ""; } catch { return ""; }
+}
+
 function cosine(a: ArrayLike<number>, b: ArrayLike<number>): number {
   let ab = 0, aa = 0, bb = 0;
   for (let i = 0; i < a.length; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; }

@@ -64,3 +64,12 @@ describe("damaged embeddings file", () => {
     expect(safeReadEmbeddings(buf)).toBeNull();
   });
 });
+
+describe("interest in the address", () => {
+  it("lives after #, which browsers never send to the server", async () => {
+    const { interestHash, readInterestHash } = await import("../src/interest");
+    expect(interestHash("speech & language")).toBe("#i=speech%20%26%20language");
+    expect(readInterestHash("#i=speech%20%26%20language")).toBe("speech & language");
+    expect(readInterestHash("")).toBe("");
+  });
+});

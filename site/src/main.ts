@@ -14,7 +14,7 @@ import { forecast } from "./forecast";
 import { parseDetail, visibleDots } from "./visible";
 import { embedQuery } from "./embedder";
 import { REPO, countryLabel, coverage, headlineWhere, issueLinks, sortCountries } from "./countries";
-import { fitLabel, nearestFields, rank, safeReadEmbeddings, resultsMessage, type Embeddings } from "./interest";
+import { fitLabel, nearestFields, interestHash, rank, readInterestHash, safeReadEmbeddings, resultsMessage, type Embeddings } from "./interest";
 import { matches } from "./match";
 import { busiestMonths, deadlinePattern, medianLead, shareAhead, stillPosting } from "./stats";
 import { MONTH_PX, renderTimeline, scrollToDate, type Row } from "./timeline";
@@ -243,8 +243,7 @@ function update(next: Partial<Filters>): void {
   const extra = new URLSearchParams();
   if (rowsMode === "country") extra.set("rows", "country");
   if (showDetail) extra.set("d", "1");
-  if (interest) extra.set("i", interest);
-  history.replaceState(null, "", "?" + writeFilters(filters) + (extra.toString() ? "&" + extra.toString() : ""));
+  history.replaceState(null, "", "?" + writeFilters(filters) + (extra.toString() ? "&" + extra.toString() : "") + interestHash(interest));
   syncControls();
   render();
 }
@@ -354,7 +353,7 @@ async function main(): Promise<void> {
   syncControls();
   render();
   scrollToDate($("plot"), today, windowStart);
-  const i = url.searchParams.get("i");
+  const i = readInterestHash(location.hash);
   if (i) runInterest(i);
 }
 
