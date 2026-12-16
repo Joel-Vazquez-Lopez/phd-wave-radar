@@ -33,6 +33,20 @@ def is_phd(title: str) -> bool:
     return bool(PHD_RE.search(title)) or not OTHER_RE.search(title)
 
 
+def default_sources(root: Path) -> list:
+    from radar.sources.us_programs import USPrograms
+
+    srcs = []
+    if (root / "data/reference/us_programs.csv").exists():
+        srcs.append(USPrograms(root / "data/reference/us_programs.csv"))
+    return srcs
+
+
+def extra_sources(root: Path) -> list:
+    """Sources besides JobTech. Replaced in tests."""
+    return default_sources(root)
+
+
 def _ym(s: str) -> date:
     y, m = s.split("-")
     return date(int(y), int(m), 1)
@@ -83,8 +97,15 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
     if a.live:
         hits += jobtech.fetch_live(client)
 
-    ps = dedupe(p for p in (normalize(h, inst, taxonomy) for h in hits if h.get("publication_date"))
-                if is_phd(p.title))
+    ps = [p for p in (normalize(h, inst, taxonomy) for h in hits if h.get("publication_date")) if is_phd(p.title)]
+    for src in extra_sources(root):
+        try:
+            got = src.fetch(client, today)
+            print(f"{src.name}: {len(got)} positions")
+            ps += got
+        except Exception as e:  # one broken source must not stop the weekly update
+            print(f"{src.name}: skipped ({type(e).__name__}: {e})")
+    ps = dedupe(ps)
     missing = [i for i, p in enumerate(ps) if not p.fields]
     if missing and not a.no_embed:
         from dataclasses import replace

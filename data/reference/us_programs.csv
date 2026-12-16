@@ -1,0 +1,13 @@
+id,university,program,field,deadline_md,checked_cycle,source_url,checked_on,note
+berkeley-eecs,University of California Berkeley,PhD in Electrical Engineering and Computer Sciences,cs-ai,12-01,2027,https://eecs.berkeley.edu/academics/graduate/research-programs/admissions/,2026-12-16,"page: deadline December 1, 2026"
+mit-eecs,Massachusetts Institute of Technology,PhD in Electrical Engineering and Computer Science,cs-ai,12-01,2027,https://www.eecs.mit.edu/academics/graduate-programs/admission-process/,2026-12-16,"page: deadline December 1, 2026 (page text says entry September 2026, likely a typo)"
+cmu-csd,Carnegie Mellon University,PhD in Computer Science,cs-ai,12-09,2027,https://csd.cmu.edu/academics/doctoral/admissions,2026-12-16,"page: application closed December 9, 2026"
+cmu-lti,Carnegie Mellon University,PhD in Language and Information Technologies,nlp,12-09,2027,https://lti.cmu.edu/academics/phd-programs/phd-lti.html,2026-12-16,"page: final deadline Dec. 9, 2026"
+nyu-cs,New York University,PhD in Computer Science,cs-ai,12-12,2027,https://cs.nyu.edu/home/phd/admission.html,2026-12-16,"page: deadline for applications is December 12 (recurring)"
+uw-cse,University of Washington,PhD in Computer Science & Engineering,cs-ai,12-15,2027,https://www.cs.washington.edu/academics/phd/admissions,2026-12-16,"page: opens Sept 1, deadline December 15 (recurring)"
+cornell-cs,Cornell University,PhD in Computer Science,cs-ai,12-15,2027,https://www.cs.cornell.edu/phd/admissions,2026-12-16,"page: deadline for the Fall semester is December 15th (recurring)"
+jhu-cs,Johns Hopkins University,PhD in Computer Science,cs-ai,12-15,2027,https://www.cs.jhu.edu/graduate-studies/phd-program/,2026-12-16,"page: PhD deadline for fall is December 15th (recurring)"
+columbia-cs,Columbia University,PhD in Computer Science,cs-ai,12-15,2027,https://www.cs.columbia.edu/education/admissions/,2026-12-16,"page: Doctoral fall December 15 (recurring)"
+harvard-seas,Harvard University,PhD in Computer Science (SEAS),cs-ai,12-15,2027,https://seas.harvard.edu/prospective-students/prospective-graduate-students/how-apply,2026-12-16,"page: December 15th for Ph.D. applicants (recurring)"
+mit-ling,Massachusetts Institute of Technology,PhD in Linguistics,linguistics,12-15,2027,https://linguistics.mit.edu/admissions/,2026-12-16,"page: application deadline December 15th (recurring)"
+ucsd-cse,University of California San Diego,PhD in Computer Science and Engineering,cs-ai,12-16,2027,https://cse.ucsd.edu/graduate/admissions,2026-12-16,"page: open from September 2, 2026 until December 16, 2026"

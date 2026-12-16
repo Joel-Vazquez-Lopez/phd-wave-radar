@@ -13,6 +13,20 @@
     <p id="standfirst" class="standfirst"></p>
   </header>
 
+  <section class="interest" aria-label="Match your interests">
+    <form id="interest-form">
+      <label for="interest">What are you interested in?</label>
+      <div class="interest-row">
+        <input type="text" id="interest" name="i" autocomplete="off"
+               placeholder="For example: multilingual language models, speech recognition for low-resource languages">
+        <button type="submit">Match</button>
+        <button type="button" id="interest-clear" class="secondary" hidden>Clear</button>
+      </div>
+      <p class="muted">Matching runs in your browser. What you type isn't sent anywhere.</p>
+    </form>
+    <div id="matches" aria-live="polite"></div>
+  </section>
+
   <section class="controls" aria-label="Filters">
     <details class="picker">
       <summary><span class="picker-name">Country</span> <span>Sweden</span></summary>

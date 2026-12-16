@@ -1,6 +1,8 @@
 import { toDays } from "./dates";
 import type { Dot, Field, Institution } from "./types";
 
+const LANG_NAMES: Record<string, string> = { sv: "Swedish", de: "German", nl: "Dutch", da: "Danish", no: "Norwegian", fi: "Finnish" };
+
 const fmt = (iso: string) =>
   new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -46,8 +48,12 @@ export function renderCard(root: HTMLElement, d: Dot, fields: Field[], insts: In
   orig.rel = "noopener";
   actions.append(orig);
 
-  root.append(close, el("p", `card-status card-status-${d.state}`, status), el("h2", "card-title", p.title),
-              facts, p.snippet ? el("p", "card-snippet", p.snippet) : "", actions);
+  const translated = p.title_en && p.title_en !== p.title;
+  const title = el("h2", "card-title", p.title_en || p.title);
+  const lang = el("p", "muted", translated ? `Translated from ${LANG_NAMES[p.lang.split("+")[0]] ?? "the original language"}. Original title: ${p.title}` : "");
+  if (d.fit) add("Fit", `${d.fit} fit with your interests`);
+  root.append(close, el("p", `card-status card-status-${d.state}`, status), title, ...(translated ? [lang] : []),
+              facts, (p.snippet_en || p.snippet) ? el("p", "card-snippet", p.snippet_en || p.snippet) : "", actions);
   root.hidden = false;
   close.focus();
 }
