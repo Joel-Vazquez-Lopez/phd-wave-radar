@@ -25,7 +25,7 @@ def test_build_writes_outputs(tmp_path):
     for f in ("fields.yaml", "institutions_se.csv"):
         (tmp_path / "data/reference" / f).write_text((ROOT / "data/reference" / f).read_text())
     rc = build.main(["--from", "2016-03", "--to", "2016-03", "--live", "--today", "2016-04-01",
-                     "--out-root", str(tmp_path), "--cache", str(tmp_path / "cache"), "--no-embed"],
+                     "--out-root", str(tmp_path), "--cache", str(tmp_path / "cache"), "--no-embed", "--no-translate"],
                     client=client())
     assert rc == 0
     pos = json.loads((tmp_path / "site/public/data/positions.json").read_text())

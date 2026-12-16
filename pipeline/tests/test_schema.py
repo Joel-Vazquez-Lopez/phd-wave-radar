@@ -21,3 +21,11 @@ def test_snippet_truncated():
     d = to_json(make(snippet="x" * 500))
     assert len(d["snippet"]) <= 300
     assert d["snippet"].endswith("…")
+
+
+def test_old_json_without_v2_fields_loads():
+    d = to_json(make())
+    for k in ("title_en", "snippet_en", "verified"):
+        d.pop(k, None)
+    p = from_json(d)
+    assert p.title_en == p.title and p.snippet_en == p.snippet and p.verified is True

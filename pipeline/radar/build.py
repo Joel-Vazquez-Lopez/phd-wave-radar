@@ -66,6 +66,7 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
     ap.add_argument("--out-root", default=str(ROOT))
     ap.add_argument("--cache", default=str(ROOT / "pipeline" / ".cache" / "jobtech"))
     ap.add_argument("--no-embed", action="store_true")
+    ap.add_argument("--no-translate", action="store_true")
     a = ap.parse_args(argv)
 
     root, today = Path(a.out_root), date.fromisoformat(a.today)
@@ -94,6 +95,10 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
         labels = clf.classify_many([(ps[i].title, ps[i].snippet) for i in missing])
         for i, lab in zip(missing, labels):
             ps[i] = replace(ps[i], fields=lab)
+    if not a.no_translate:
+        from radar.translate import Translator
+
+        ps = Translator(root / "data/processed/translations.jsonl").translate(ps)
     ps.sort(key=lambda p: (p.posted, p.id))
 
     fields = [{"id": f["id"], "label": f["label"], "parent": f["parent"]} for f in taxonomy]

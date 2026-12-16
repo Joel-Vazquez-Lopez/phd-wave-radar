@@ -23,6 +23,15 @@ class Position:
     apply_url: str | None
     n_positions: int
     snippet: str
+    title_en: str = ""      # English title (machine-translated when lang is not English)
+    snippet_en: str = ""
+    verified: bool = True   # False: user submission, or a program deadline not checked this cycle
+
+    def __post_init__(self):
+        if not self.title_en:
+            object.__setattr__(self, "title_en", self.title)
+        if not self.snippet_en:
+            object.__setattr__(self, "snippet_en", self.snippet)
 
 
 def _truncate(text: str) -> str:
@@ -35,6 +44,7 @@ def to_json(p: Position) -> dict:
     d = asdict(p)
     d["fields"] = list(p.fields)
     d["snippet"] = _truncate(p.snippet)
+    d["snippet_en"] = _truncate(p.snippet_en)
     return d
 
 

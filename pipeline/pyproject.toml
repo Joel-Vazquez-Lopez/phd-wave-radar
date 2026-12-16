@@ -2,7 +2,7 @@
 name = "radar"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["httpx", "pyyaml", "sentence-transformers"]
+dependencies = ["httpx", "pyyaml", "sentence-transformers", "transformers", "sentencepiece", "sacremoses", "beautifulsoup4"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
