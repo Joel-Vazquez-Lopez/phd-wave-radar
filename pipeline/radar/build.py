@@ -107,10 +107,17 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
 
     out = root / "site/public/data"
     out.mkdir(parents=True, exist_ok=True)
+    recent = [p for p in ps if _when(p) >= cutoff]
     (out / "positions.json").write_text(json.dumps({
         "generated": today.isoformat(), "fields": fields, "institutions": insts,
-        "positions": [to_json(p) for p in ps if _when(p) >= cutoff],
+        "positions": [to_json(p) for p in recent],
     }, ensure_ascii=False, separators=(",", ":")))
+    if not a.no_embed:
+        from radar.embed import load_model, write_embeddings, write_field_embeddings
+
+        model = load_model()
+        write_embeddings(recent, out / "embeddings.bin", model)
+        write_field_embeddings(taxonomy, out / "fields_emb.json", model)
     (out / "history.json").write_text(json.dumps(_history(ps, fields, insts), separators=(",", ":")))
     ds = root / "data/processed"
     ds.mkdir(parents=True, exist_ok=True)
