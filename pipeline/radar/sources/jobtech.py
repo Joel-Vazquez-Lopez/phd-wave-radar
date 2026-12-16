@@ -70,3 +70,17 @@ def fetch_historical(year: int, month: int, client: httpx.Client) -> list[dict]:
 
 def fetch_live(client: httpx.Client) -> list[dict]:
     return _paged(client, LIVE_URL, {"occupation-name": DOKTORAND})
+
+
+def cached_month(year: int, month: int, client: httpx.Client, cache_dir, refresh: bool) -> list[dict]:
+    """fetch_historical with an on-disk JSON cache per month."""
+    import json
+    from pathlib import Path
+
+    path = Path(cache_dir) / f"{year:04d}-{month:02d}.json"
+    if path.exists() and not refresh:
+        return json.loads(path.read_text())
+    hits = fetch_historical(year, month, client)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(hits, ensure_ascii=False))
+    return hits

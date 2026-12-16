@@ -63,3 +63,18 @@ def test_retries_on_503():
         return httpx.Response(503) if len(calls) == 1 else httpx.Response(200, json=page)
     hits = fetch_historical(2016, 3, httpx.Client(transport=httpx.MockTransport(handler)))
     assert len(hits) == 2 and len(calls) == 2
+
+
+def test_cached_month_reads_cache_without_network(tmp_path):
+    (tmp_path / "2016-03.json").write_text('[{"id": "x"}]')
+
+    def boom(request):
+        raise AssertionError("network used")
+    hits = jobtech.cached_month(2016, 3, httpx.Client(transport=httpx.MockTransport(boom)), tmp_path, refresh=False)
+    assert hits == [{"id": "x"}]
+
+
+def test_cached_month_writes_cache(tmp_path):
+    seen = []
+    hits = jobtech.cached_month(2016, 3, httpx.Client(transport=paged_transport(seen)), tmp_path, refresh=False)
+    assert len(hits) == 3 and (tmp_path / "2016-03.json").exists()
