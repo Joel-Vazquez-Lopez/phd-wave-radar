@@ -19,13 +19,13 @@ def test_protein_folding(clf):
 
 
 @pytest.mark.slow
-def test_cultural_geography(clf):
-    assert clf.classify("Doktorand i kulturgeografi", "") in (("social",), ("earth-env",))
+def test_hydrogeology(clf):
+    assert clf.classify("Doktorand i hydrogeologi", "") == ("earth-env",)
 
 
 @pytest.mark.slow
 def test_many_matches_single(clf):
-    items = [("Doktorand i proteinveckning", ""), ("Doktorand i kulturgeografi", "")]
+    items = [("Doktorand i proteinveckning", ""), ("Doktorand i hydrogeologi", "")]
     assert clf.classify_many(items) == [clf.classify(*items[0]), clf.classify(*items[1])]
 
 

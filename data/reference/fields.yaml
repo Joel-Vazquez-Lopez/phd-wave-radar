@@ -116,7 +116,7 @@
   label: Social Sciences & Psychology
   parent: null
   keywords:
-    sv: [sociologi, statsvetenskap, psykologi, kulturgeografi, socialt arbete, kriminologi, medie, kommunikation, genusvetenskap, freds- och konfliktforskning, socialantropologi, demografi, arbetsvetenskap, socialpsykologi, beteendevetenskap, folkhälsovetenskap]
+    sv: [sociologi, kulturgeografi, statsvetenskap, psykologi, kulturgeografi, socialt arbete, kriminologi, medie, kommunikation, genusvetenskap, freds- och konfliktforskning, socialantropologi, demografi, arbetsvetenskap, socialpsykologi, beteendevetenskap, folkhälsovetenskap]
     en: [sociology, political science, psychology, human geography, social work, criminology, media studies, communication, gender studies, peace and conflict, anthropology, demography, work science, behavioural science, behavioral science]
   prototype: Social sciences, psychology and political science.
 - id: economics
