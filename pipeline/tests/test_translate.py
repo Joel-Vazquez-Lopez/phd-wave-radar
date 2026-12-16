@@ -35,3 +35,12 @@ def test_swedish_translated_and_cached(tmp_path):
 def test_real_swedish_model(tmp_path):
     out = Translator(tmp_path / "tr.jsonl").translate([make(id="a", lang="sv", title="Doktorand i fysikalisk kemi", snippet="")])
     assert "chemistry" in out[0].title_en.lower()
+
+
+def test_cache_pruned_to_current_positions(tmp_path):
+    fake = FakeModels()
+    t = Translator(tmp_path / "tr.jsonl", run=fake)
+    t.translate([make(id="a", lang="no", title="Stipendiat"), make(id="b", lang="no", title="Stipendiat 2")])
+    Translator(tmp_path / "tr.jsonl", run=fake).translate([make(id="b", lang="no", title="Stipendiat 2")])
+    ids = [__import__("json").loads(l)["id"] for l in (tmp_path / "tr.jsonl").read_text().splitlines()]
+    assert ids == ["b"]

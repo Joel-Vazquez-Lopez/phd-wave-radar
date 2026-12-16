@@ -24,7 +24,7 @@ source's terms were checked first, and the ones that don't allow reuse aren't us
 Use [Add a PhD position](../../issues/new?template=add-position.yml). Links on a
 university or university hiring site appear with the next weekly update; others after a
 maintainer adds the `approved` label. [Report a position](../../issues/new?template=report-position.yml)
-if one is wrong or closed; three reports hide it.
+if one is wrong or closed. A visitor-added position is hidden after reports from three different people; for other positions a maintainer looks into it.
 
 ## What the timeline shows
 

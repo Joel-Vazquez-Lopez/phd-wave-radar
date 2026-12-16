@@ -70,11 +70,15 @@ class Translator:
                 r = {"id": p.id, "title_en": t, "snippet_en": s if p.snippet else "", "from": lang}
                 self.cache[p.id] = r
                 new.append(r)
-        if new:
+        # keep only ads still in the data: closed NAV ads must not linger (NAV terms)
+        keep = {p.id for p in ps}
+        pruned = {k: v for k, v in self.cache.items() if k in keep}
+        if new or len(pruned) != len(self.cache):
+            self.cache = pruned
             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-            with self.cache_path.open("a", encoding="utf-8") as f:
-                for r in new:
-                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            tmp = self.cache_path.with_suffix(".tmp")
+            tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in pruned.values()), encoding="utf-8")
+            tmp.replace(self.cache_path)
         out = []
         for p in ps:
             r = self.cache.get(p.id) if needs_translation(p) else None

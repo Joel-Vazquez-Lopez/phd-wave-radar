@@ -55,3 +55,12 @@ describe("fit thresholds", () => {
     expect(agree).toBeGreaterThanOrEqual(27);
   });
 });
+
+describe("damaged embeddings file", () => {
+  it("returns null instead of throwing", async () => {
+    const { safeReadEmbeddings } = await import("../src/interest");
+    const buf = new ArrayBuffer(8);
+    new DataView(buf).setUint32(0, 1000, true); new DataView(buf).setUint32(4, 384, true);
+    expect(safeReadEmbeddings(buf)).toBeNull();
+  });
+});

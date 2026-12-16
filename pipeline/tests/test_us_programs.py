@@ -26,3 +26,8 @@ def test_after_deadline_rolls_to_next_cycle():
 def test_child_field_adds_parent():
     [p] = program_positions([{**ROW, "field": "nlp"}], date(2026, 12, 1))
     assert p.fields == ("cs-ai", "nlp")
+
+
+def test_feb_29_deadline_does_not_crash():
+    [p] = program_positions([{**ROW, "deadline_md": "02-29"}], date(2026, 12, 1))
+    assert p.deadline == "2027-02-28"

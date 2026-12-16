@@ -6,7 +6,10 @@ adds the `approved` label. Three "Report a position" issues hide an entry.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
+from pathlib import Path
 from datetime import date
 from urllib.parse import urlparse
 
@@ -41,8 +44,11 @@ def parse_issue(body: str) -> dict:
     if out["country"]:
         c = out["country"].strip()
         out["country"] = COUNTRIES.get(c.lower(), c.upper() if len(c) == 2 else c)
-    if out["deadline"] and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", out["deadline"]):
-        out["deadline"] = None
+    if out["deadline"]:
+        try:
+            out["deadline"] = date.fromisoformat(out["deadline"]).isoformat() if re.fullmatch(r"\d{4}-\d{2}-\d{2}", out["deadline"]) else None
+        except ValueError:
+            out["deadline"] = None
     return out
 
 
@@ -60,7 +66,11 @@ def auto_ok(s: dict, domains: set[str]) -> bool:
     return any(host == d or host.endswith("." + d) for d in domains) or host.endswith(ACADEMIC_SUFFIXES)
 
 
-def submissions_to_positions(issues: list[dict], domains: set[str], reports: dict[str, int]) -> list[Position]:
+def submissions_to_positions(issues: list[dict], domains: set[str], reports: dict[str, int],
+                             approved_snapshots: dict[str, str] | None = None) -> list[Position]:
+    """approved_snapshots: issue number -> sha256 of the body when it was first published on
+    the `approved` label. A later edit (e.g. swapping the link) unpublishes it."""
+    snaps = approved_snapshots if approved_snapshots is not None else {}
     out = []
     for it in issues:
         labels = {l["name"] for l in it.get("labels", [])}
@@ -69,8 +79,12 @@ def submissions_to_positions(issues: list[dict], domains: set[str], reports: dic
         s = parse_issue(it.get("body", ""))
         if not _host(s["link"]) or not s["title"]:
             continue
-        if not (auto_ok(s, domains) or "approved" in labels):
-            continue
+        if not auto_ok(s, domains):
+            if "approved" not in labels:
+                continue
+            digest = hashlib.sha256((it.get("body") or "").encode()).hexdigest()
+            if snaps.setdefault(str(it["number"]), digest) != digest:
+                continue
         pid = f"user:{it['number']}"
         if reports.get(pid, 0) >= REPORTS_TO_HIDE:
             continue
@@ -84,21 +98,22 @@ def submissions_to_positions(issues: list[dict], domains: set[str], reports: dic
 
 
 def count_reports(issues: list[dict]) -> dict[str, int]:
-    counts: dict[str, int] = {}
+    """Reports per position id, one per GitHub account."""
+    who: dict[str, set] = {}
     for it in issues:
         if "report" in {l["name"] for l in it.get("labels", [])}:
             pid = parse_issue(it.get("body", "")).get("position")
             if pid:
-                counts[pid.strip()] = counts.get(pid.strip(), 0) + 1
-    return counts
+                who.setdefault(pid.strip(), set()).add((it.get("user") or {}).get("login") or it.get("number"))
+    return {k: len(v) for k, v in who.items()}
 
 
 class Submissions:
     """Reads the repo's issues through the public GitHub API (GITHUB_REPOSITORY, GITHUB_TOKEN)."""
     name = "submissions"
 
-    def __init__(self, repo: str, token: str | None, domains: set[str]):
-        self.repo, self.token, self.domains = repo, token, domains
+    def __init__(self, repo: str, token: str | None, domains: set[str], snapshots: Path | None = None):
+        self.repo, self.token, self.domains, self.snapshots = repo, token, domains, snapshots
 
     def _issues(self, client: httpx.Client, label: str) -> list[dict]:
         headers = {"Accept": "application/vnd.github+json"}
@@ -117,4 +132,9 @@ class Submissions:
 
     def fetch(self, client: httpx.Client, today: date) -> list[Position]:
         reports = count_reports(self._issues(client, "report"))
-        return submissions_to_positions(self._issues(client, "position"), self.domains, reports)
+        snaps = json.loads(self.snapshots.read_text()) if self.snapshots and self.snapshots.exists() else {}
+        out = submissions_to_positions(self._issues(client, "position"), self.domains, reports, snaps)
+        if self.snapshots:
+            self.snapshots.parent.mkdir(parents=True, exist_ok=True)
+            self.snapshots.write_text(json.dumps(snaps, indent=1, sort_keys=True))
+        return out

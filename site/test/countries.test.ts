@@ -25,3 +25,10 @@ describe("countries", () => {
     expect(report).toBe("https://github.com/o/r/issues/new?template=report-position.yml&position=user%3A12%20%26x");
   });
 });
+
+describe("Norway", () => {
+  it("is described as NAV's feed", () => {
+    expect(coverage("NO")).toMatch(/NAV/);
+    expect(sourceName("nav")).toBe("arbeidsplassen.no (NAV)");
+  });
+});

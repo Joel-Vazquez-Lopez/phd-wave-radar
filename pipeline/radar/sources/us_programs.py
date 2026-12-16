@@ -22,7 +22,10 @@ OPENS_MD = "09-01"
 def _deadline(md: str, cycle: int) -> date:
     m, d = (int(x) for x in md.split("-"))
     # autumn/winter deadlines fall in the year before the intake year
-    return date(cycle - 1 if m >= 9 else cycle, m, d)
+    y = cycle - 1 if m >= 9 else cycle
+    if (m, d) == (2, 29) and not (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)):
+        d = 28
+    return date(y, m, d)
 
 
 def program_positions(rows: list[dict], today: date) -> list[Position]:

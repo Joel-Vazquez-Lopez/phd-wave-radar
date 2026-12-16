@@ -27,6 +27,15 @@ export function readEmbeddings(buf: ArrayBuffer): Embeddings {
   };
 }
 
+/** readEmbeddings for a file that may be damaged: null when the size doesn't match its header. */
+export function safeReadEmbeddings(buf: ArrayBuffer): Embeddings | null {
+  if (buf.byteLength < 8) return null;
+  const dv = new DataView(buf);
+  const n = dv.getUint32(0, true), dim = dv.getUint32(4, true);
+  if (buf.byteLength !== 8 + 4 * n + n * dim) return null;
+  return readEmbeddings(buf);
+}
+
 function cosine(a: ArrayLike<number>, b: ArrayLike<number>): number {
   let ab = 0, aa = 0, bb = 0;
   for (let i = 0; i < a.length; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; }

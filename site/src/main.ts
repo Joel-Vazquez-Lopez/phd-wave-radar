@@ -14,7 +14,7 @@ import { forecast } from "./forecast";
 import { parseDetail, visibleDots } from "./visible";
 import { embedQuery } from "./embedder";
 import { REPO, countryLabel, coverage, headlineWhere, issueLinks, sortCountries } from "./countries";
-import { fitLabel, nearestFields, rank, readEmbeddings, resultsMessage, type Embeddings } from "./interest";
+import { fitLabel, nearestFields, rank, safeReadEmbeddings, resultsMessage, type Embeddings } from "./interest";
 import { matches } from "./match";
 import { busiestMonths, deadlinePattern, medianLead, shareAhead, stillPosting } from "./stats";
 import { MONTH_PX, renderTimeline, scrollToDate, type Row } from "./timeline";
@@ -347,10 +347,8 @@ async function main(): Promise<void> {
     fetch("./data/embeddings.bin").then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null),
     fetch("./data/fields_emb.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
-  if (e && e.byteLength > 8) {
-    const parsed = readEmbeddings(e);
-    if (parsed.n === data.positions.length) emb = parsed;
-  }
+  const parsed = e ? safeReadEmbeddings(e) : null;
+  if (parsed && parsed.n === data.positions.length) emb = parsed;
   fieldVecs = fv?.fields ?? {};
   buildControls();
   syncControls();

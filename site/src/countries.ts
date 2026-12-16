@@ -27,6 +27,7 @@ export function headlineWhere(picked: string[], available: string[]): string {
 
 const COVERAGE: Record<string, string> = {
   SE: "Every PhD position advertised on Platsbanken, Sweden's public job board, since 2016.",
+  NO: "PhD positions open now on arbeidsplassen.no, NAV's public job board. Closed ads are removed each week.",
   US: "Application deadlines read on each department's admissions pages. US programs take one intake a year.",
 };
 
@@ -37,6 +38,7 @@ export function coverage(c: string): string {
 const SOURCES: Record<string, string> = {
   jobtech: "Platsbanken (Arbetsförmedlingen)",
   us_programs: "The department's admissions page",
+  nav: "arbeidsplassen.no (NAV)",
   user: "Added by a visitor",
 };
 export const sourceName = (s: string): string => SOURCES[s] ?? s;

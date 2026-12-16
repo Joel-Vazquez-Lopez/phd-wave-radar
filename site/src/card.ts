@@ -14,6 +14,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string | null, t
   return e;
 }
 
+export function statusText(state: string, deadline: string | null, _today?: string): string {
+  if (state === "open") return deadline ? `Open until ${fmt(deadline)}` : "Open, no deadline given";
+  if (state === "expected") return deadline ? `Expected around ${fmt(deadline)} (last year's date)` : "Expected";
+  return deadline ? `Closed ${fmt(deadline)}` : "Closed";
+}
+
 export function renderCard(root: HTMLElement, d: Dot, fields: Field[], insts: Institution[], onClose: () => void): void {
   const p = d.position!;
   const inst = insts.find((i) => i.id === p.institution_id);
@@ -24,8 +30,7 @@ export function renderCard(root: HTMLElement, d: Dot, fields: Field[], insts: In
   close.type = "button";
   close.addEventListener("click", onClose);
 
-  const status = d.state === "open" ? (p.deadline ? `Open until ${fmt(p.deadline)}` : "Open, no deadline given")
-                                    : (p.deadline ? `Closed ${fmt(p.deadline)}` : "Closed");
+  const status = statusText(d.state, p.deadline);
   const facts = el("dl", "card-facts");
   const add = (k: string, v: string) => { facts.append(el("dt", null, k), el("dd", null, v)); };
   add("University", inst ? inst.name : p.institution_name);

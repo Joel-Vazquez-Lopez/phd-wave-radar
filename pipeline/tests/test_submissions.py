@@ -61,3 +61,25 @@ def test_non_academic_needs_approved_label():
 def test_three_reports_hide():
     assert len(submissions_to_positions([issue()], DOMAINS, {"user:1": 2})) == 1
     assert submissions_to_positions([issue()], DOMAINS, {"user:1": 3}) == []
+
+
+def test_impossible_deadline_dropped():
+    assert parse_issue(BODY.replace("2027-02-15", "2027-02-30"))["deadline"] is None
+
+
+def test_approved_submission_edited_later_is_dropped():
+    from radar.sources.submissions import Submissions
+    body = BODY.replace("https://uu.varbi.com/se/what:job/jobID:1/", "https://example.com/phd")
+    snap = {}
+    [p] = submissions_to_positions([issue(body=body, labels=("approved",))], DOMAINS, {}, snap)
+    assert snap == {"1": snap["1"]} and len(snap["1"]) == 64
+    edited = body.replace("https://example.com/phd", "https://evil.example/x")
+    assert submissions_to_positions([issue(body=edited, labels=("approved",))], DOMAINS, {}, snap) == []
+
+
+def test_reports_count_distinct_authors():
+    from radar.sources.submissions import count_reports
+    rep = lambda who: {"labels": [{"name": "report"}], "user": {"login": who},
+                       "body": "### Position id\n\nuser:1\n\n### What is wrong?\n\nspam"}
+    assert count_reports([rep("a"), rep("a"), rep("a")]) == {"user:1": 1}
+    assert count_reports([rep("a"), rep("b"), rep("c")]) == {"user:1": 3}

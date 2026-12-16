@@ -51,7 +51,8 @@ def default_sources(root: Path, inst=None, taxonomy=None) -> list:
     if repo:
         doms = root / "data/reference/academic_domains.txt"
         domains = {l.strip() for l in doms.read_text().splitlines() if l.strip() and not l.startswith("#")} if doms.exists() else set()
-        srcs.append(Submissions(repo, os.environ.get("GITHUB_TOKEN"), domains))
+        srcs.append(Submissions(repo, os.environ.get("GITHUB_TOKEN"), domains,
+                                root / "data/processed/approved_submissions.json"))
     return srcs
 
 
@@ -67,6 +68,22 @@ def _ym(s: str) -> date:
 
 def _when(p: Position) -> str:
     return p.deadline or p.posted
+
+
+def _valid(s: str | None) -> bool:
+    try:
+        date.fromisoformat(s or "")
+        return True
+    except ValueError:
+        return False
+
+
+def _dates_ok(p: Position) -> bool:
+    """A position from any source with an unreadable date is skipped, never allowed to stop the build."""
+    ok = _valid(p.posted) and (p.deadline is None or _valid(p.deadline))
+    if not ok:
+        print(f"skipped {p.id}: bad date (posted={p.posted!r}, deadline={p.deadline!r})")
+    return ok
 
 
 def _history(ps: list[Position], fields: list[dict], insts: list[dict]) -> dict:
@@ -118,7 +135,7 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
             ps += got
         except Exception as e:  # one broken source must not stop the weekly update
             print(f"{src.name}: skipped ({type(e).__name__}: {e})")
-    ps = dedupe(ps)
+    ps = [p for p in dedupe(ps) if _dates_ok(p)]
     missing = [i for i, p in enumerate(ps) if not p.fields]
     if missing and not a.no_embed:
         from dataclasses import replace
