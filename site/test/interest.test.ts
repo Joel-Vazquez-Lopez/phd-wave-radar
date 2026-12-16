@@ -46,3 +46,12 @@ describe("interest matching", () => {
     expect(resultsMessage({ state: "loading", strong: 0, some: 0 })).toBe("Loading the matching model (first time only)…");
   });
 });
+
+import pairs from "./fixtures/fit-pairs.json";
+
+describe("fit thresholds", () => {
+  it("agree with at least 27 of the 30 hand-labelled pairs", () => {
+    const agree = pairs.filter((p) => fitLabel(p.score) === p.fit).length;
+    expect(agree).toBeGreaterThanOrEqual(27);
+  });
+});

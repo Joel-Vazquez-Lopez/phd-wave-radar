@@ -6,8 +6,8 @@
  * FIT thresholds: e5 cosines sit in a narrow band (~0.75-0.90). The values below
  * were chosen on hand-labelled (interest, position) pairs; see FIT_NOTE.
  */
-export const FIT = { strong: 0.84, some: 0.81 };
-export const FIT_NOTE = "set on 30 hand-labelled pairs, see site/test/fixtures/fit-pairs.json";
+export const FIT = { strong: 0.815, some: 0.765 };
+export const FIT_NOTE = "tuned on 30 hand-labelled pairs in site/test/fixtures/fit-pairs.json (28/30 agree)";
 
 export interface Embeddings { n: number; dim: number; get(i: number): Float32Array }
 
