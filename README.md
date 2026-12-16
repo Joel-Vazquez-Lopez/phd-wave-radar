@@ -1,12 +1,35 @@
 # PhD Wave Radar
 
-When do PhD positions open? This site puts every PhD position posted in Sweden since
-2016 on one timeline. You can see what is open right now (and apply), when positions
-usually appear in your field, and where new ones are expected in the coming months.
-It is refreshed every Monday. The United Kingdom, the United States and the rest of
-Europe are next.
+When do PhD positions open? This site puts PhD positions on one timeline: what is open
+right now (and where to apply), when positions usually appear in your field, and where
+new ones are expected in the coming months. Describe what you want to research and it
+ranks open positions by how well they fit; the matching runs in your browser and what
+you type is not sent anywhere. Everything is shown in English (ads in other languages
+are machine-translated). It is refreshed every Monday.
+
+Coverage today:
+
+| Country | What | From |
+|---|---|---|
+| Sweden | Every PhD ad since 2016, with expected positions | Platsbanken (JobTech open data) |
+| Norway | PhD ads open now | NAV's public job-ad feed |
+| United States | Application deadlines of PhD programs | Each department's admissions page, checked by hand |
+| Anywhere | Positions people add | The "Add a PhD position" form (GitHub issue) |
+
+Why not the UK or the rest of Europe yet: see [docs/sources.md](docs/sources.md). Each
+source's terms were checked first, and the ones that don't allow reuse aren't used.
+
+## Add or report a position
+
+Use [Add a PhD position](../../issues/new?template=add-position.yml). Links on a
+university or university hiring site appear with the next weekly update; others after a
+maintainer adds the `approved` label. [Report a position](../../issues/new?template=report-position.yml)
+if one is wrong or closed; three reports hide it.
 
 ## What the timeline shows
+
+By default you see the wave and the open positions. *Show past and expected positions*
+adds the rest:
 
 - **Grey dots**: past positions. Earlier years are laid onto the same calendar days, so
   every month shows what usually happens then. Choose which years with *Past years shown*.
