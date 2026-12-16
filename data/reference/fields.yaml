@@ -4,8 +4,8 @@
   label: Computer Science & AI
   parent: null
   keywords:
-    sv: [datavetenskap, datateknik, artificiell intelligens, maskininlärning, programvar, mjukvar, datorsystem, cybersäkerhet, informationssäkerhet, distribuerade system, algoritm, datalog]
-    en: [computer science, computing, artificial intelligence, machine learning, software, cybersecurity, computer systems, distributed systems, algorithm, data science, deep learning, robotics]
+    sv: [datavetenskap, datateknik, artificiell intelligens, maskininlärning, programvar, mjukvar, datorsystem, cybersäkerhet, informationssäkerhet, distribuerade system, algoritm, datalog, informatik, cyber, datorteknik, inbyggda system]
+    en: [computer science, computing, artificial intelligence, machine learning, software, cybersecurity, computer systems, distributed systems, algorithm, data science, deep learning, robotics, informatics, cyber, embedded systems, human-computer interaction]
   prototype: Computer science, software, algorithms and artificial intelligence research.
 - id: nlp
   label: NLP & Language Models
@@ -95,15 +95,15 @@
   label: Engineering
   parent: null
   keywords:
-    sv: [elektroteknik, maskinteknik, reglerteknik, byggteknik, väg- och vattenbyggnad, materialteknik, energiteknik, teknisk mekanik, produktionsteknik, kemiteknik, signalbehandling, telekommunikation, flygteknik, fordonsteknik, hållfasthetslära, materialvetenskap]
-    en: [electrical engineering, mechanical engineering, control engineering, civil engineering, materials science, materials engineering, energy technology, mechanics, production engineering, chemical engineering, signal processing, telecommunication, aerospace, automotive, engineering]
+    sv: [elektroteknik, maskinteknik, reglerteknik, byggteknik, väg- och vattenbyggnad, materialteknik, energiteknik, teknisk mekanik, produktionsteknik, kemiteknik, signalbehandling, telekommunikation, flygteknik, fordonsteknik, hållfasthetslära, materialvetenskap, elektronik, maskinelement, gruv, metall, energi, elkraft, elmarknad, fordon, tribologi, svetsning, byggnad, konstruktion, akustik, processteknik]
+    en: [electrical engineering, mechanical engineering, control engineering, civil engineering, materials science, materials engineering, energy technology, mechanics, production engineering, chemical engineering, signal processing, telecommunication, aerospace, automotive, engineering, electronics, mining, metal, energy, power systems, vehicle, tribology, welding, building, structural, acoustics, manufacturing]
   prototype: Engineering and applied technology.
 - id: earth-env
   label: Earth & Environment
   parent: null
   keywords:
-    sv: [geologi, naturgeografi, geovetenskap, klimat, miljövetenskap, oceanografi, meteorologi, hydrologi, miljö, hållbar]
-    en: [geology, physical geography, earth science, climate, environmental science, oceanography, meteorology, hydrology, environment, sustainab]
+    sv: [geologi, naturgeografi, geovetenskap, klimat, miljövetenskap, oceanografi, meteorologi, hydrologi, miljö, hållbar, geokemi, vattenkvalitet, vatten]
+    en: [geology, physical geography, earth science, climate, environmental science, oceanography, meteorology, hydrology, environment, sustainab, geochemistry, water quality, water]
   prototype: Earth sciences, climate and the environment.
 - id: agri-forest
   label: Agriculture, Forestry & Veterinary
@@ -116,8 +116,8 @@
   label: Social Sciences & Psychology
   parent: null
   keywords:
-    sv: [sociologi, statsvetenskap, psykologi, kulturgeografi, socialt arbete, kriminologi, medie, kommunikation, genusvetenskap, freds- och konfliktforskning, socialantropologi, demografi]
-    en: [sociology, political science, psychology, human geography, social work, criminology, media studies, communication, gender studies, peace and conflict, anthropology, demography]
+    sv: [sociologi, statsvetenskap, psykologi, kulturgeografi, socialt arbete, kriminologi, medie, kommunikation, genusvetenskap, freds- och konfliktforskning, socialantropologi, demografi, arbetsvetenskap, socialpsykologi, beteendevetenskap, folkhälsovetenskap]
+    en: [sociology, political science, psychology, human geography, social work, criminology, media studies, communication, gender studies, peace and conflict, anthropology, demography, work science, behavioural science, behavioral science]
   prototype: Social sciences, psychology and political science.
 - id: economics
   label: Economics & Business
@@ -137,8 +137,8 @@
   label: Education
   parent: null
   keywords:
-    sv: [pedagogik, didaktik, utbildningsvetenskap, ämnesdidaktik, specialpedagogik]
-    en: [education, pedagogy, didactics, educational science]
+    sv: [pedagogik, didaktik, utbildningsvetenskap, ämnesdidaktik, specialpedagogik, lärare, förskol, skolutveckling]
+    en: [education, pedagogy, didactics, educational science, teacher, school]
   prototype: Education research and pedagogy.
 - id: law
   label: Law
@@ -151,6 +151,6 @@
   label: Arts & Design
   parent: null
   keywords:
-    sv: [konstnärlig, design, arkitektur, musik, film, scenkonst, konsthantverk]
-    en: [artistic research, design, architecture, music, film, performing arts, fine arts]
+    sv: [konstnärlig, design, arkitektur, musik, film, scenkonst, konsthantverk, konst, fri konst]
+    en: [artistic research, design, architecture, music, film, performing arts, fine arts, fine art]
   prototype: Artistic research, design and architecture.
