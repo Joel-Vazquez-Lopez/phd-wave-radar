@@ -9,6 +9,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: read
 
 concurrency:
   group: weekly-update
@@ -43,6 +44,7 @@ jobs:
         working-directory: pipeline
         env:
           RADAR_CONTACT_URL: (+https://github.com/${{ github.repository }})
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m radar.build --from 2016-01 --to "$(date -u +%Y-%m)" --live
       - name: Commit data
         run: |

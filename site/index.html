@@ -29,10 +29,11 @@
 
   <section class="controls" aria-label="Filters">
     <details class="picker">
-      <summary><span class="picker-name">Country</span> <span>Sweden</span></summary>
+      <summary><span class="picker-name">Country</span> <span id="countries-summary">All countries</span></summary>
       <div class="picker-body">
-        <label class="field"><input type="checkbox" checked disabled> Sweden</label>
-        <p id="coming" class="muted"></p>
+        <div id="countries"></div>
+        <button type="button" id="clear-countries" class="link">All countries</button>
+        <p class="muted">Missing a position? <a id="add-link" href="#" target="_blank" rel="noopener">Add it</a> and it appears with the next weekly update.</p>
       </div>
     </details>
     <details class="picker">
@@ -72,7 +73,7 @@
   <aside id="card" class="card" hidden aria-live="polite"></aside>
 
   <footer class="footer">
-    <p><span id="total"></span> PhD positions posted in Sweden since <span id="since"></span>, from Arbetsförmedlingen's open job-ad data (JobTech). Updated weekly, last on <span id="updated"></span>.</p>
+    <p><span id="total"></span> PhD positions posted in Sweden since <span id="since"></span>, from Arbetsförmedlingen's open job-ad data (JobTech). US deadlines are read on each department's admissions page; other positions are added by visitors. Updated weekly, last on <span id="updated"></span>.</p>
     <p>Fields and some deadlines are read from the ad text by software and can be wrong. Expected positions are an average of past years, not announced positions.</p>
     <p><a href="./data/positions.json">Download the recent positions (JSON)</a></p>
   </footer>

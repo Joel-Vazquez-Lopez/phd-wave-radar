@@ -154,3 +154,6 @@ select { font: inherit; color: var(--ink); background: #fff; border: 1px solid v
 .matches .meta { color: var(--slate); font-size: .9rem; grid-column: 1; }
 .matches .closes { color: var(--slate); font-size: .9rem; grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; }
 .fit { font-size: .8rem; color: var(--slate); margin-left: .4rem; font-weight: 400; }
+
+.coverage { display: block; margin-left: 1.6rem; color: var(--slate); font-size: .85rem; }
+button.link { all: unset; cursor: pointer; color: var(--focus); text-decoration: underline; text-underline-offset: 3px; margin: .4rem 0; }

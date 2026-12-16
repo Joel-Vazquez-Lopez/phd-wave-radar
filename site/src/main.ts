@@ -13,14 +13,13 @@ import { foldHistory, realDots } from "./fold";
 import { forecast } from "./forecast";
 import { parseDetail, visibleDots } from "./visible";
 import { embedQuery } from "./embedder";
+import { REPO, countryLabel, coverage, headlineWhere, issueLinks, sortCountries } from "./countries";
 import { fitLabel, nearestFields, rank, readEmbeddings, resultsMessage, type Embeddings } from "./interest";
 import { matches } from "./match";
 import { busiestMonths, deadlinePattern, medianLead, shareAhead, stillPosting } from "./stats";
 import { MONTH_PX, renderTimeline, scrollToDate, type Row } from "./timeline";
 import type { Dot, Filters, HistoryItem } from "./types";
 
-const COUNTRY_NAMES: Record<string, string> = { SE: "Sweden", NO: "Norway", DK: "Denmark", FI: "Finland" };
-const COMING = "United Kingdom, United States and the rest of Europe";
 const MAX_INST_ROWS = 25;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -76,8 +75,8 @@ function buildRows(open: Dot[], all: Dot[]): { rows: Row[]; insufficient: boolea
              dots: [...all.filter((d) => keep(d.country, d.inst)), ...fc.dots.map((x) => ({ ...x, inst: id }))] };
   };
   if (rowsMode === "country") {
-    const cs = filters.countries.length ? filters.countries : data.history.countries;
-    return { rows: cs.map((c) => make(c, COUNTRY_NAMES[c] ?? c, (cc) => cc === c, false)), insufficient };
+    const cs = filters.countries.length ? filters.countries : available();
+    return { rows: cs.map((c) => make(c, countryLabel(c), (cc) => cc === c, false)), insufficient };
   }
   const counts = new Map<string, number>();
   hist.forEach((it) => it.inst && counts.set(it.inst, (counts.get(it.inst) ?? 0) + 1));
@@ -97,8 +96,7 @@ function buildRows(open: Dot[], all: Dot[]): { rows: Row[]; insufficient: boolea
 
 function summary(open: Dot[]): void {
   const n = open.length;
-  const where = andList((filters.countries.length ? filters.countries : data.history.countries)
-    .filter((c) => c === "SE").map((c) => COUNTRY_NAMES[c]));
+  const where = headlineWhere(filters.countries, available());
   const fieldNames = filters.fields.map((f) => data.fields.find((x) => x.id === f)?.label ?? f);
   const what = fieldNames.length ? `${andList(fieldNames)} PhD positions` : "PhD positions";
   $("headline").textContent = n
@@ -202,7 +200,7 @@ function renderMatches(): void {
     const meta = document.createElement("div");
     meta.className = "meta";
     const inst = data.institutions.find((i) => i.id === p.institution_id);
-    meta.textContent = `${inst?.name ?? p.institution_name}, ${COUNTRY_NAMES[p.country] ?? p.country}`;
+    meta.textContent = `${inst?.name ?? p.institution_name}, ${countryLabel(p.country)}`;
     const closes = document.createElement("div");
     closes.className = "closes";
     closes.textContent = p.deadline
@@ -251,7 +249,13 @@ function update(next: Partial<Filters>): void {
   render();
 }
 
+function available(): string[] {
+  return sortCountries([...new Set([...data.history.countries, ...data.positions.map((p) => p.country)])].filter(Boolean));
+}
+
 function syncControls(): void {
+  document.querySelectorAll<HTMLInputElement>("#countries input").forEach((i) => { i.checked = filters.countries.includes(i.value); });
+  $("countries-summary").textContent = filters.countries.length ? andList(sortCountries(filters.countries).map(countryLabel)) : "All countries";
   document.querySelectorAll<HTMLInputElement>("#fields input").forEach((i) => { i.checked = filters.fields.includes(i.value); });
   $("fields-summary").textContent = filters.fields.length
     ? andList(filters.fields.map((f) => data.fields.find((x) => x.id === f)?.label ?? f)) : "All fields";
@@ -281,7 +285,24 @@ function buildControls(): void {
     box.append(group);
   }
   $("clear-fields").addEventListener("click", () => update({ fields: [] }));
-  $("coming").textContent = `${COMING} are coming next.`;
+  const cbox = $("countries");
+  for (const c of available()) {
+    const label = document.createElement("label");
+    label.className = "field";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = c;
+    input.addEventListener("change", () => update({
+      countries: input.checked ? [...filters.countries, c] : filters.countries.filter((x) => x !== c),
+    }));
+    const note = document.createElement("span");
+    note.className = "coverage";
+    note.textContent = coverage(c);
+    label.append(input, " " + countryLabel(c), note);
+    cbox.append(label);
+  }
+  $("clear-countries").addEventListener("click", () => update({ countries: [] }));
+  ($("add-link") as HTMLAnchorElement).href = issueLinks(REPO).add;
 
   for (const id of ["year-from", "year-to"]) {
     const s = $(id) as HTMLSelectElement;

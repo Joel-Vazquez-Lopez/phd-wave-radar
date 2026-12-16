@@ -1,3 +1,4 @@
+import { REPO, issueLinks, sourceName } from "./countries";
 import { toDays } from "./dates";
 import type { Dot, Field, Institution } from "./types";
 
@@ -32,7 +33,10 @@ export function renderCard(root: HTMLElement, d: Dot, fields: Field[], insts: In
   add("Posted", fmt(p.posted));
   if (p.deadline) add("Open for", `${toDays(p.deadline) - toDays(p.posted)} days`);
   if (p.n_positions > 1) add("Positions", String(p.n_positions));
-  add("Found on", "Platsbanken (Arbetsförmedlingen)");
+  add("Found on", sourceName(p.source));
+  if (p.kind === "program") add("Deadline", p.verified === false
+    ? "Not yet confirmed for this year; last year's date shown"
+    : "Confirmed on the admissions page");
 
   const actions = el("div", "card-actions");
   if (d.state === "open") {
@@ -47,6 +51,11 @@ export function renderCard(root: HTMLElement, d: Dot, fields: Field[], insts: In
   orig.target = "_blank";
   orig.rel = "noopener";
   actions.append(orig);
+  const report = el("a", "original", "Report a problem");
+  report.href = issueLinks(REPO, p.id).report;
+  report.target = "_blank";
+  report.rel = "noopener";
+  actions.append(report);
 
   const translated = p.title_en && p.title_en !== p.title;
   const title = el("h2", "card-title", p.title_en || p.title);

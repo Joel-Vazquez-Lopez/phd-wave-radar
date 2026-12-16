@@ -36,9 +36,18 @@ def is_phd(title: str) -> bool:
 def default_sources(root: Path) -> list:
     from radar.sources.us_programs import USPrograms
 
+    import os
+
+    from radar.sources.submissions import Submissions
+
     srcs = []
     if (root / "data/reference/us_programs.csv").exists():
         srcs.append(USPrograms(root / "data/reference/us_programs.csv"))
+    repo = os.environ.get("RADAR_REPO") or os.environ.get("GITHUB_REPOSITORY")
+    if repo:
+        doms = root / "data/reference/academic_domains.txt"
+        domains = {l.strip() for l in doms.read_text().splitlines() if l.strip() and not l.startswith("#")} if doms.exists() else set()
+        srcs.append(Submissions(repo, os.environ.get("GITHUB_TOKEN"), domains))
     return srcs
 
 
