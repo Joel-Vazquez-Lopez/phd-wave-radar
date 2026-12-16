@@ -1,0 +1,156 @@
+# Field taxonomy. Keywords match as lower-case word prefixes (stems).
+# Title hits weigh 3, hits in the first 1500 chars of the ad text weigh 1.
+- id: cs-ai
+  label: Computer Science & AI
+  parent: null
+  keywords:
+    sv: [datavetenskap, datateknik, artificiell intelligens, maskininlärning, programvar, mjukvar, datorsystem, cybersäkerhet, informationssäkerhet, distribuerade system, algoritm, datalog]
+    en: [computer science, computing, artificial intelligence, machine learning, software, cybersecurity, computer systems, distributed systems, algorithm, data science, deep learning, robotics]
+  prototype: Computer science, software, algorithms and artificial intelligence research.
+- id: nlp
+  label: NLP & Language Models
+  parent: cs-ai
+  keywords:
+    sv: [språkteknologi, språkmodell, naturligt språk]
+    en: [natural language processing, nlp, language model, language technology, llm, text mining]
+  prototype: Natural language processing and large language models.
+- id: speech
+  label: Speech
+  parent: cs-ai
+  keywords:
+    sv: [taligenkänning, talteknologi, talsyntes, talkommunikation, talteknik]
+    en: [speech recognition, speech technology, speech synthesis, spoken language, speech processing]
+  prototype: Speech recognition, synthesis and spoken language technology.
+- id: vision
+  label: Computer Vision
+  parent: cs-ai
+  keywords:
+    sv: [datorseende, bildanalys, bildbehandling]
+    en: [computer vision, image analysis, image processing]
+  prototype: Computer vision and image analysis.
+- id: ml
+  label: Machine Learning
+  parent: cs-ai
+  keywords:
+    sv: [maskininlärning, djupinlärning]
+    en: [machine learning, deep learning, reinforcement learning, neural network]
+  prototype: Machine learning methods and theory.
+- id: language
+  label: Language & Linguistics
+  parent: null
+  keywords:
+    sv: [lingvistik, språkvetenskap, datorlingvistik, svenska språket, engelska, tyska, franska, spanska, nordiska språk, översättning, fonetik]
+    en: [linguistics, computational linguistics, phonetics, translation studies, language acquisition]
+  prototype: Linguistics, languages and language science.
+- id: comp-ling
+  label: Computational Linguistics
+  parent: language
+  keywords:
+    sv: [datorlingvistik, språkteknologi]
+    en: [computational linguistics, language technology]
+  prototype: Computational linguistics.
+- id: linguistics
+  label: Linguistics
+  parent: language
+  keywords:
+    sv: [lingvistik, allmän språkvetenskap, fonetik]
+    en: [linguistics, phonetics, phonology, syntax, semantics]
+  prototype: Theoretical and experimental linguistics.
+- id: medicine
+  label: Medicine & Health
+  parent: null
+  keywords:
+    sv: [medicin, klinisk, cancer, folkhälsa, omvårdnad, vårdvetenskap, epidemiologi, neurovetenskap, farmak, odontologi, psykiatri, kardiologi, immunologi, infektion, diabetes, hälsa, sjukdom]
+    en: [medicine, medical, clinical, cancer, public health, nursing, epidemiology, neuroscience, pharmac, dentistry, psychiatry, immunology, infection, diabetes, health, disease]
+  prototype: Medical, clinical and health research.
+- id: biology
+  label: Biology & Life Sciences
+  parent: null
+  keywords:
+    sv: [biologi, molekylärbiologi, cellbiologi, mikrobiologi, genetik, ekologi, evolution, bioinformatik, biokemi, zoologi, botanik, växtbiologi, genomik, protein]
+    en: [biology, molecular biology, cell biology, microbiology, genetics, ecology, evolution, bioinformatics, biochemistry, zoology, botany, plant, genomics, protein]
+  prototype: Biology, life sciences, genetics and ecology.
+- id: chemistry
+  label: Chemistry
+  parent: null
+  keywords:
+    sv: [kemi, fysikalisk kemi, organisk kemi, oorganisk kemi, analytisk kemi, polymer, katalys]
+    en: [chemistry, chemical, polymer, catalysis]
+  prototype: Chemistry and chemical sciences.
+- id: physics
+  label: Physics & Astronomy
+  parent: null
+  keywords:
+    sv: [fysik, astronomi, astrofysik, kvant, partikelfysik, kondenserade materiens, optik, fotonik, plasmafysik]
+    en: [physics, astronomy, astrophysics, quantum, particle physics, condensed matter, optics, photonics, plasma]
+  prototype: Physics, astronomy and quantum science.
+- id: mathematics
+  label: Mathematics & Statistics
+  parent: null
+  keywords:
+    sv: [matematik, matematisk statistik, statistik, tillämpad matematik, numerisk analys, optimeringslära]
+    en: [mathematics, mathematical, statistics, applied mathematics, numerical analysis, probability]
+  prototype: Mathematics and statistics.
+- id: engineering
+  label: Engineering
+  parent: null
+  keywords:
+    sv: [elektroteknik, maskinteknik, reglerteknik, byggteknik, väg- och vattenbyggnad, materialteknik, energiteknik, teknisk mekanik, produktionsteknik, kemiteknik, signalbehandling, telekommunikation, flygteknik, fordonsteknik, hållfasthetslära, materialvetenskap]
+    en: [electrical engineering, mechanical engineering, control engineering, civil engineering, materials science, materials engineering, energy technology, mechanics, production engineering, chemical engineering, signal processing, telecommunication, aerospace, automotive, engineering]
+  prototype: Engineering and applied technology.
+- id: earth-env
+  label: Earth & Environment
+  parent: null
+  keywords:
+    sv: [geologi, naturgeografi, geovetenskap, klimat, miljövetenskap, oceanografi, meteorologi, hydrologi, miljö, hållbar]
+    en: [geology, physical geography, earth science, climate, environmental science, oceanography, meteorology, hydrology, environment, sustainab]
+  prototype: Earth sciences, climate and the environment.
+- id: agri-forest
+  label: Agriculture, Forestry & Veterinary
+  parent: null
+  keywords:
+    sv: [skog, jordbruk, lantbruk, husdjur, veterinär, livsmedel, trädgård, markvetenskap, växtodling]
+    en: [forest, agricultur, livestock, veterinary, food science, horticulture, soil science, crop]
+  prototype: Agriculture, forestry, food and veterinary science.
+- id: social
+  label: Social Sciences & Psychology
+  parent: null
+  keywords:
+    sv: [sociologi, statsvetenskap, psykologi, kulturgeografi, socialt arbete, kriminologi, medie, kommunikation, genusvetenskap, freds- och konfliktforskning, socialantropologi, demografi]
+    en: [sociology, political science, psychology, human geography, social work, criminology, media studies, communication, gender studies, peace and conflict, anthropology, demography]
+  prototype: Social sciences, psychology and political science.
+- id: economics
+  label: Economics & Business
+  parent: null
+  keywords:
+    sv: [nationalekonomi, företagsekonomi, ekonomi, handel, finans, redovisning, industriell ekonomi]
+    en: [economics, business, finance, accounting, management, industrial economics]
+  prototype: Economics, business and management.
+- id: humanities
+  label: Humanities
+  parent: null
+  keywords:
+    sv: [historia, filosofi, religionsvetenskap, teologi, litteraturvetenskap, arkeologi, konstvetenskap, idéhistoria, musikvetenskap, etnologi, kulturvetenskap]
+    en: [history, philosophy, religion, theology, literature, archaeology, art history, history of ideas, musicology, ethnology, cultural studies]
+  prototype: Humanities, history, philosophy and literature.
+- id: education
+  label: Education
+  parent: null
+  keywords:
+    sv: [pedagogik, didaktik, utbildningsvetenskap, ämnesdidaktik, specialpedagogik]
+    en: [education, pedagogy, didactics, educational science]
+  prototype: Education research and pedagogy.
+- id: law
+  label: Law
+  parent: null
+  keywords:
+    sv: [rättsvetenskap, juridik, folkrätt, straffrätt, civilrätt, offentlig rätt, europarätt]
+    en: [law, legal science, international law, criminal law, jurisprudence]
+  prototype: Law and legal science.
+- id: arts
+  label: Arts & Design
+  parent: null
+  keywords:
+    sv: [konstnärlig, design, arkitektur, musik, film, scenkonst, konsthantverk]
+    en: [artistic research, design, architecture, music, film, performing arts, fine arts]
+  prototype: Artistic research, design and architecture.
