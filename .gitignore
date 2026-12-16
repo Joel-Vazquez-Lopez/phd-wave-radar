@@ -1,0 +1,8 @@
+.superpowers/
+pipeline/.cache/
+__pycache__/
+*.egg-info/
+.venv/
+node_modules/
+site/dist/
+.pytest_cache/
