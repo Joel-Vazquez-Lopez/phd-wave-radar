@@ -11,13 +11,15 @@ import { loadData, type Data } from "./data";
 import { parseFilters, writeFilters } from "./filters";
 import { foldHistory, realDots } from "./fold";
 import { forecast } from "./forecast";
+import { parseDetail, visibleDots } from "./visible";
+import { embedQuery } from "./embedder";
+import { REPO, countryLabel, coverage, headlineWhere, issueLinks, sortCountries } from "./countries";
+import { fitLabel, nearestFields, interestHash, rank, readInterestHash, safeReadEmbeddings, resultsMessage, type Embeddings } from "./interest";
 import { matches } from "./match";
 import { busiestMonths, deadlinePattern, medianLead, shareAhead, stillPosting } from "./stats";
 import { MONTH_PX, renderTimeline, scrollToDate, type Row } from "./timeline";
 import type { Dot, Filters, HistoryItem } from "./types";
 
-const COUNTRY_NAMES: Record<string, string> = { SE: "Sweden", NO: "Norway", DK: "Denmark", FI: "Finland" };
-const COMING = "United Kingdom, United States and the rest of Europe";
 const MAX_INST_ROWS = 25;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -29,6 +31,13 @@ const windowEnd = addDays(today, 548);
 let data: Data;
 let filters: Filters;
 let rowsMode: "institution" | "country" = "institution";
+let showDetail = false;
+let emb: Embeddings | null = null;
+let fieldVecs: Record<string, number[]> = {};
+let interest = "";
+let interestState: "idle" | "loading" | "ready" | "failed" = "idle";
+let scores: Map<string, number> | null = null;   // position id -> fit score
+let interestFields: string[] = [];
 
 const andList = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -39,17 +48,20 @@ function describe(d: Dot): string {
   if (d.position) {
     const inst = data.institutions.find((i) => i.id === d.position!.institution_id)?.short ?? d.position.institution_name;
     const when = d.noDeadline ? `posted ${fmt(d.date)}, no deadline given` : `deadline ${fmt(d.date)}`;
-    return `${d.position.title}, ${inst}, ${when}`;
+    return `${d.position.title_en ?? d.position.title}, ${inst}, ${when}`;
   }
   return `A position from ${d.ghostYear}, deadline ${fmt(d.date)} that year`;
 }
 
-function inFilter(items: HistoryItem[]): HistoryItem[] {
-  return items.filter((it) => it.year >= filters.years[0] && it.year <= filters.years[1] && matches(it.country, it.fields, filters));
+function inFilter(items: HistoryItem[], f: Filters = filters): HistoryItem[] {
+  return items.filter((it) => it.year >= f.years[0] && it.year <= f.years[1] && matches(it.country, it.fields, f));
 }
 
 function buildRows(open: Dot[], all: Dot[]): { rows: Row[]; insufficient: boolean } {
   const hist = inFilter(data.history.items);
+  // the wave follows the visitor's interests when no field is picked
+  const waveHist = !filters.fields.length && interestFields.length
+    ? inFilter(data.history.items, { ...filters, fields: interestFields }) : hist;
   let insufficient = false;
   const make = (id: string, label: string, keep: (c: string, inst: string | null) => boolean, tagged: boolean): Row => {
     const items = data.history.items.filter((it) => keep(it.country, it.inst));
@@ -57,13 +69,14 @@ function buildRows(open: Dot[], all: Dot[]): { rows: Row[]; insufficient: boolea
     const fc = !stillPosting(posted, today) ? { dots: [], insufficient: false } : forecast({ ...data.history, items }, filters, today, windowEnd, open.filter((d) => keep(d.country, d.inst)));
     if (fc.insufficient && rowsMode === "country") insufficient = true;
     const rowHist = hist.filter((it) => keep(it.country, it.inst));
+    const rowWave = waveHist.filter((it) => keep(it.country, it.inst));
     const tag = tagged && !stillPosting(posted, today) ? "quiet" : tagged ? deadlinePattern(rowHist) : null;
-    return { id, label, tag, history: rowHist,
+    return { id, label, tag, history: rowWave,
              dots: [...all.filter((d) => keep(d.country, d.inst)), ...fc.dots.map((x) => ({ ...x, inst: id }))] };
   };
   if (rowsMode === "country") {
-    const cs = filters.countries.length ? filters.countries : data.history.countries;
-    return { rows: cs.map((c) => make(c, COUNTRY_NAMES[c] ?? c, (cc) => cc === c, false)), insufficient };
+    const cs = filters.countries.length ? filters.countries : available();
+    return { rows: cs.map((c) => make(c, countryLabel(c), (cc) => cc === c, false)), insufficient };
   }
   const counts = new Map<string, number>();
   hist.forEach((it) => it.inst && counts.set(it.inst, (counts.get(it.inst) ?? 0) + 1));
@@ -83,8 +96,7 @@ function buildRows(open: Dot[], all: Dot[]): { rows: Row[]; insufficient: boolea
 
 function summary(open: Dot[]): void {
   const n = open.length;
-  const where = andList((filters.countries.length ? filters.countries : data.history.countries)
-    .filter((c) => c === "SE").map((c) => COUNTRY_NAMES[c]));
+  const where = headlineWhere(filters.countries, available());
   const fieldNames = filters.fields.map((f) => data.fields.find((x) => x.id === f)?.label ?? f);
   const what = fieldNames.length ? `${andList(fieldNames)} PhD positions` : "PhD positions";
   $("headline").textContent = n
@@ -106,9 +118,9 @@ function summary(open: Dot[]): void {
 function legend(): void {
   const sel = filters.fields;
   const items: [string, string, string][] = [
-    ["closed", COLOURS.closed, "Closed position"],
+    ...(showDetail ? [["closed", COLOURS.closed, "Closed position"] as [string, string, string]] : []),
     ["open", COLOURS.open, "Open now, select to apply"],
-    ["expected", COLOURS.open, "Expected, from past years"],
+    ...(showDetail ? [["expected", COLOURS.open, "Expected, from past years"] as [string, string, string]] : []),
   ];
   const parts = items.map(([k, c, t]) => `<span class="key key-${k}"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="${k === "open" ? 5 : 4}" ${k === "expected" ? `fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="2 2"` : `fill="${c}"`}/>${k === "open" ? `<circle cx="10" cy="10" r="8" fill="none" stroke="${c}" stroke-width="1.5"/>` : ""}</svg>${t}</span>`);
   parts.push(`<span class="key"><svg width="26" height="14" aria-hidden="true"><path d="M0 14 C6 14 8 3 13 3 S20 14 26 14Z" fill="#dbe6f4"/></svg>Usual activity in past years</span>`);
@@ -126,35 +138,130 @@ function legend(): void {
 
 function render(): void {
   const real = realDots(data.positions, filters, today);
+  if (scores) {
+    for (const d of real) {
+      const sc = d.position ? scores.get(d.position.id) : undefined;
+      if (sc === undefined) continue;
+      d.fit = fitLabel(sc);
+      if (d.state === "open") d.dim = d.fit === "weak";
+    }
+  }
   const open = real.filter((d) => d.state === "open");
   const ghosts = foldHistory(data.history, filters, windowStart, today);
-  const { rows, insufficient } = buildRows(open, [...ghosts, ...real]);
+  const built = buildRows(open, [...ghosts, ...real]);
+  const rows = built.rows.map((r) => ({ ...r, dots: visibleDots(r.dots, showDetail) }));
+  const insufficient = built.insufficient && showDetail;
   summary(open);
   legend();
   $("note").hidden = !insufficient;
   renderTimeline($("labels"), $("plot"), rows, {
     today, windowStart, windowEnd, describe,
     colourFor: (d) => colourFor(d, filters.fields),
-    onOpen: (d) => renderCard($("card"), d, data.fields, data.institutions, closeCard),
+    onOpen: openCard,
   });
 }
 
 function closeCard(): void { $("card").hidden = true; }
+function openCard(d: Dot): void { renderCard($("card"), d, data.fields, data.institutions, closeCard); }
+
+function renderMatches(): void {
+  const box = $("matches");
+  box.replaceChildren();
+  ($("interest-clear") as HTMLButtonElement).hidden = !interest;
+  if (interestState === "idle") return;
+  const head = document.createElement("p");
+  head.className = "matches-head";
+  if (interestState !== "ready" || !scores) {
+    head.textContent = resultsMessage({ state: interestState === "failed" ? "failed" : "loading", strong: 0, some: 0 });
+    box.append(head);
+    return;
+  }
+  const open = realDots(data.positions, filters, today).filter((d) => d.state === "open" && d.position);
+  const scored = open.map((d) => ({ d, s: scores!.get(d.position!.id) ?? 0 })).sort((a, b) => b.s - a.s);
+  const strong = scored.filter((x) => fitLabel(x.s) === "strong");
+  const some = scored.filter((x) => fitLabel(x.s) === "some");
+  const shown = strong.length ? [...strong, ...some].slice(0, 12) : scored.slice(0, 5);
+  head.textContent = resultsMessage({ state: "ready", strong: strong.length, some: some.length });
+  const list = document.createElement("ol");
+  list.className = "matches";
+  for (const { d, s } of shown) {
+    const p = d.position!;
+    const li = document.createElement("li");
+    const t = document.createElement("button");
+    t.type = "button";
+    t.className = "match-title";
+    t.textContent = p.title_en ?? p.title;
+    t.addEventListener("click", () => openCard({ ...d, fit: fitLabel(s) }));
+    const fit = document.createElement("span");
+    fit.className = "fit";
+    fit.textContent = `${fitLabel(s)} fit`;
+    const title = document.createElement("div");
+    title.append(t, fit);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const inst = data.institutions.find((i) => i.id === p.institution_id);
+    meta.textContent = `${inst?.name ?? p.institution_name}, ${countryLabel(p.country)}`;
+    const closes = document.createElement("div");
+    closes.className = "closes";
+    closes.textContent = p.deadline
+      ? "Closes " + new Date(p.deadline + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+      : "No deadline given";
+    li.append(title, meta, closes);
+    list.append(li);
+  }
+  box.append(head, list);
+}
+
+async function runInterest(text: string): Promise<void> {
+  interest = text.trim();
+  ($("interest") as HTMLInputElement).value = interest;
+  if (!interest) {
+    interestState = "idle"; scores = null; interestFields = [];
+    update({});
+    renderMatches();
+    return;
+  }
+  interestState = emb ? "loading" : "failed";
+  renderMatches();
+  if (!emb) return;
+  try {
+    const q = await embedQuery(interest);
+    const ranked = rank(q, emb, data.positions.map((_, i) => i));
+    scores = new Map(ranked.map(({ i, score }) => [data.positions[i].id, score]));
+    const tops = Object.fromEntries(Object.entries(fieldVecs).filter(([id]) => !data.fields.find((f) => f.id === id)?.parent));
+    interestFields = nearestFields(q, tops, 2);
+    interestState = "ready";
+  } catch {
+    interestState = "failed"; scores = null; interestFields = [];
+  }
+  update({});
+  renderMatches();
+}
 
 function update(next: Partial<Filters>): void {
   filters = { ...filters, ...next };
-  history.replaceState(null, "", "?" + writeFilters(filters) + (rowsMode === "country" ? "&rows=country" : ""));
+  const extra = new URLSearchParams();
+  if (rowsMode === "country") extra.set("rows", "country");
+  if (showDetail) extra.set("d", "1");
+  history.replaceState(null, "", "?" + writeFilters(filters) + (extra.toString() ? "&" + extra.toString() : "") + interestHash(interest));
   syncControls();
   render();
 }
 
+function available(): string[] {
+  return sortCountries([...new Set([...data.history.countries, ...data.positions.map((p) => p.country)])].filter(Boolean));
+}
+
 function syncControls(): void {
+  document.querySelectorAll<HTMLInputElement>("#countries input").forEach((i) => { i.checked = filters.countries.includes(i.value); });
+  $("countries-summary").textContent = filters.countries.length ? andList(sortCountries(filters.countries).map(countryLabel)) : "All countries";
   document.querySelectorAll<HTMLInputElement>("#fields input").forEach((i) => { i.checked = filters.fields.includes(i.value); });
   $("fields-summary").textContent = filters.fields.length
     ? andList(filters.fields.map((f) => data.fields.find((x) => x.id === f)?.label ?? f)) : "All fields";
   ($("year-from") as HTMLSelectElement).value = String(filters.years[0]);
   ($("year-to") as HTMLSelectElement).value = String(filters.years[1]);
   document.querySelectorAll<HTMLInputElement>("input[name=rows]").forEach((i) => { i.checked = i.value === rowsMode; });
+  ($("detail") as HTMLInputElement).checked = showDetail;
 }
 
 function buildControls(): void {
@@ -177,7 +284,24 @@ function buildControls(): void {
     box.append(group);
   }
   $("clear-fields").addEventListener("click", () => update({ fields: [] }));
-  $("coming").textContent = `${COMING} are coming next.`;
+  const cbox = $("countries");
+  for (const c of available()) {
+    const label = document.createElement("label");
+    label.className = "field";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = c;
+    input.addEventListener("change", () => update({
+      countries: input.checked ? [...filters.countries, c] : filters.countries.filter((x) => x !== c),
+    }));
+    const note = document.createElement("span");
+    note.className = "coverage";
+    note.textContent = coverage(c);
+    label.append(input, " " + countryLabel(c), note);
+    cbox.append(label);
+  }
+  $("clear-countries").addEventListener("click", () => update({ countries: [] }));
+  ($("add-link") as HTMLAnchorElement).href = issueLinks(REPO).add;
 
   for (const id of ["year-from", "year-to"]) {
     const s = $(id) as HTMLSelectElement;
@@ -189,6 +313,10 @@ function buildControls(): void {
   }
   document.querySelectorAll<HTMLInputElement>("input[name=rows]").forEach((i) =>
     i.addEventListener("change", () => { rowsMode = i.value as typeof rowsMode; update({}); }));
+
+  $("interest-form").addEventListener("submit", (e) => { e.preventDefault(); runInterest(($("interest") as HTMLInputElement).value); });
+  $("interest-clear").addEventListener("click", () => runInterest(""));
+  $("detail").addEventListener("change", (e) => { showDetail = (e.target as HTMLInputElement).checked; update({}); });
 
   const plot = $("plot");
   const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -209,14 +337,24 @@ async function main(): Promise<void> {
   const url = new URL(location.href);
   filters = parseFilters(url, data.history.years, today, data.fields.map((f) => f.id));
   rowsMode = url.searchParams.get("rows") === "country" ? "country" : "institution";
+  showDetail = parseDetail(url);
   $("updated").textContent = new Date(data.generated + "T00:00:00Z")
     .toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   $("since").textContent = String(data.history.years[0]);
   $("total").textContent = data.history.items.length.toLocaleString("en-GB");
+  const [e, fv] = await Promise.all([
+    fetch("./data/embeddings.bin").then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null),
+    fetch("./data/fields_emb.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]);
+  const parsed = e ? safeReadEmbeddings(e) : null;
+  if (parsed && parsed.n === data.positions.length) emb = parsed;
+  fieldVecs = fv?.fields ?? {};
   buildControls();
   syncControls();
   render();
   scrollToDate($("plot"), today, windowStart);
+  const i = readInterestHash(location.hash);
+  if (i) runInterest(i);
 }
 
 main();

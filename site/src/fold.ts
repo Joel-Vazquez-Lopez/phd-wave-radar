@@ -25,7 +25,9 @@ export function foldHistory(h: History, f: Filters, windowStart: string, today: 
 export function realDots(ps: Position[], f: Filters, today: string): Dot[] {
   return ps.filter((p) => matches(p.country, p.fields, f)).map((p) => {
     const open = p.deadline ? p.deadline >= today : p.posted >= addDays(today, -OPEN_NO_DEADLINE_DAYS);
+    // a US program deadline not re-checked for this cycle is a forecast, not an announcement
+    const state = p.kind === "program" && p.verified === false ? "expected" : open ? "open" : "closed";
     return { key: p.id, date: p.deadline ?? p.posted, country: p.country, inst: p.institution_id,
-             fieldIds: p.fields, state: open ? "open" : "closed", position: p, noDeadline: !p.deadline };
+             fieldIds: p.fields, state, position: p, noDeadline: !p.deadline };
   });
 }

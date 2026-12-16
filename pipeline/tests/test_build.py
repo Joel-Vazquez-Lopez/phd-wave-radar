@@ -25,7 +25,7 @@ def test_build_writes_outputs(tmp_path):
     for f in ("fields.yaml", "institutions_se.csv"):
         (tmp_path / "data/reference" / f).write_text((ROOT / "data/reference" / f).read_text())
     rc = build.main(["--from", "2016-03", "--to", "2016-03", "--live", "--today", "2016-04-01",
-                     "--out-root", str(tmp_path), "--cache", str(tmp_path / "cache"), "--no-embed"],
+                     "--out-root", str(tmp_path), "--cache", str(tmp_path / "cache"), "--no-embed", "--no-translate"],
                     client=client())
     assert rc == 0
     pos = json.loads((tmp_path / "site/public/data/positions.json").read_text())
@@ -50,3 +50,43 @@ def test_is_phd_filters_other_roles():
 def test_is_phd_drops_swedish_postdoc():
     assert not build.is_phd("POSTDOKTOR I CIVILRÄTT")
     assert not build.is_phd("Postdoktor i fysik")
+
+
+def test_build_skips_failing_source(tmp_path, monkeypatch):
+    jobtech.SLEEP = lambda s: None
+    (tmp_path / "data/reference").mkdir(parents=True)
+    for f in ("fields.yaml", "institutions_se.csv", "us_programs.csv"):
+        (tmp_path / "data/reference" / f).write_text((ROOT / "data/reference" / f).read_text())
+
+    class Boom:
+        name = "boom"
+
+        def fetch(self, client, today):
+            raise RuntimeError("site down")
+    monkeypatch.setattr(build, "extra_sources", lambda root, inst=None, tax=None: [Boom(), *build.default_sources(root)])
+    rc = build.main(["--from", "2016-03", "--to", "2016-03", "--today", "2026-12-01", "--out-root", str(tmp_path),
+                     "--cache", str(tmp_path / "cache"), "--no-embed", "--no-translate"], client=client())
+    assert rc == 0
+    pos = json.loads((tmp_path / "site/public/data/positions.json").read_text())
+    assert any(p["kind"] == "program" and p["country"] == "US" for p in pos["positions"])
+
+
+def test_build_survives_position_with_bad_dates(tmp_path, monkeypatch):
+    from radar.schema import Position
+    jobtech.SLEEP = lambda s: None
+    (tmp_path / "data/reference").mkdir(parents=True)
+    for f in ("fields.yaml", "institutions_se.csv"):
+        (tmp_path / "data/reference" / f).write_text((ROOT / "data/reference" / f).read_text())
+    bad = Position(id="user:9", source="user", kind="ad", title="PhD x", institution_id=None, institution_name="U",
+                   country="US", fields=(), lang="en", posted="", deadline="2027-02-30", url="https://x.edu",
+                   apply_url=None, n_positions=1, snippet="")
+
+    class Bad:
+        name = "bad"
+
+        def fetch(self, client, today):
+            return [bad]
+    monkeypatch.setattr(build, "extra_sources", lambda root, inst=None, tax=None: [Bad()])
+    rc = build.main(["--from", "2016-03", "--to", "2016-03", "--today", "2026-12-01", "--out-root", str(tmp_path),
+                     "--cache", str(tmp_path / "cache"), "--no-embed", "--no-translate"], client=client())
+    assert rc == 0

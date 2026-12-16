@@ -61,3 +61,10 @@ describe("resolveHistory", () => {
     expect(h.items[0]).toEqual({ date: "2024-02-29", year: 2024, inst: "uu", fields: ["nlp"], country: "SE", hasDeadline: true, lead: 21 });
   });
 });
+
+describe("unverified positions", () => {
+  it("a program deadline not checked for this cycle shows as expected, not open", () => {
+    const [d] = realDots([pos({ kind: "program", verified: false, deadline: "2027-12-15" })], { countries: [], fields: [], years: [2016, 2026] }, "2027-01-10");
+    expect(d.state).toBe("expected");
+  });
+});

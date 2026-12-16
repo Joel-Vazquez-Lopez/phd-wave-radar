@@ -13,12 +13,27 @@
     <p id="standfirst" class="standfirst"></p>
   </header>
 
+  <section class="interest" aria-label="Match your interests">
+    <form id="interest-form">
+      <label for="interest">What are you interested in?</label>
+      <div class="interest-row">
+        <input type="text" id="interest" name="i" autocomplete="off"
+               placeholder="For example: multilingual language models, speech recognition for low-resource languages">
+        <button type="submit">Match</button>
+        <button type="button" id="interest-clear" class="secondary" hidden>Clear</button>
+      </div>
+      <p class="muted">Matching runs in your browser. What you type isn't sent anywhere.</p>
+    </form>
+    <div id="matches" aria-live="polite"></div>
+  </section>
+
   <section class="controls" aria-label="Filters">
     <details class="picker">
-      <summary><span class="picker-name">Country</span> <span>Sweden</span></summary>
+      <summary><span class="picker-name">Country</span> <span id="countries-summary">All countries</span></summary>
       <div class="picker-body">
-        <label class="field"><input type="checkbox" checked disabled> Sweden</label>
-        <p id="coming" class="muted"></p>
+        <div id="countries"></div>
+        <button type="button" id="clear-countries" class="link">All countries</button>
+        <p class="muted">Missing a position? <a id="add-link" href="#" target="_blank" rel="noopener">Add it</a> and it appears with the next weekly update.</p>
       </div>
     </details>
     <details class="picker">
@@ -40,6 +55,7 @@
       <label><input type="radio" name="rows" value="institution"> Universities</label>
       <label><input type="radio" name="rows" value="country"> Countries</label>
     </fieldset>
+    <label class="detail"><input type="checkbox" id="detail"> Show past and expected positions</label>
     <div class="nav">
       <button type="button" id="prev" aria-label="Back one month">‹</button>
       <button type="button" id="to-today">Today</button>
@@ -57,7 +73,7 @@
   <aside id="card" class="card" hidden aria-live="polite"></aside>
 
   <footer class="footer">
-    <p><span id="total"></span> PhD positions posted in Sweden since <span id="since"></span>, from Arbetsförmedlingen's open job-ad data (JobTech). Updated weekly, last on <span id="updated"></span>.</p>
+    <p><span id="total"></span> PhD positions posted in Sweden since <span id="since"></span>, from Arbetsförmedlingen's open job-ad data (JobTech). US deadlines are read on each department's admissions page; other positions are added by visitors. Updated weekly, last on <span id="updated"></span>.</p>
     <p>Fields and some deadlines are read from the ad text by software and can be wrong. Expected positions are an average of past years, not announced positions.</p>
     <p><a href="./data/positions.json">Download the recent positions (JSON)</a></p>
   </footer>

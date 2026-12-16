@@ -1,0 +1,51 @@
+name: Add a PhD position
+description: Tell PhD Wave Radar about a PhD position it is missing.
+title: "Add: "
+labels: ["position"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Positions linked from a university or university hiring site appear on the site with the next weekly update. Others appear once a maintainer has checked them.
+  - type: input
+    id: link
+    attributes:
+      label: Link to the ad
+      description: The page where people apply or read the full ad (for LinkedIn ads, use the university's page if there is one).
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+    validations:
+      required: true
+  - type: input
+    id: university
+    attributes:
+      label: University or institute
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Application deadline
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Field (optional)
+  - type: textarea
+    id: text
+    attributes:
+      label: Ad text (optional)
+      description: Paste the ad text if the link might disappear.

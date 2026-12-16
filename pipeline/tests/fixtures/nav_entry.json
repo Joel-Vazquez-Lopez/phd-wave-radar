@@ -1,0 +1,77 @@
+{
+ "uuid": "de98fcac-aa08-4018-9b7d-aea238ca2c6e",
+ "ad_content": {
+  "uuid": "de98fcac-aa08-4018-9b7d-aea238ca2c6e",
+  "published": "2026-12-04T00:00:00+01:00",
+  "expires": "2027-01-03T00:00:00+01:00",
+  "updated": "2026-12-07T08:21:27.800035+01:00",
+  "workLocations": [
+   {
+    "country": "NORGE",
+    "address": "Hansine Hansens veg 18",
+    "city": "TROMSØ",
+    "postalCode": "9019",
+    "county": "TROMS",
+    "municipal": "TROMSØ"
+   }
+  ],
+  "contactList": [],
+  "title": "PhD Fellow in Arctic Microbial Ecology and Soil Microbiomes",
+  "description": "<p>We seek a PhD fellow in Arctic microbial ecology. The position is for four years.</p><p>Application deadline: 3 January 2027.</p>",
+  "sourceurl": "https://jobbnorge.no/ledige-stillinger/stilling/311700",
+  "source": "IMPORTAPI",
+  "applicationUrl": "https://jobseeker.jobbnorge.no/apply/311700",
+  "applicationDue": "2027-01-03T00:00:00",
+  "occupationCategories": [
+   {
+    "level1": "Utdanning",
+    "level2": "Universitet og høyskole"
+   }
+  ],
+  "categoryList": [
+   {
+    "categoryType": "ESCO",
+    "code": "http://data.europa.eu/esco/isco/C2310",
+    "name": "Universitets- og høyskolelektorer/-lærere",
+    "description": "",
+    "score": 1.0
+   },
+   {
+    "categoryType": "JANZZ",
+    "code": "170494",
+    "name": "Stipendiat",
+    "description": "",
+    "score": 1.0
+   },
+   {
+    "categoryType": "JANZZ",
+    "code": "198289",
+    "name": "Postdoktor",
+    "description": "",
+    "score": 1.0
+   },
+   {
+    "categoryType": "STYRK08",
+    "code": "2310",
+    "name": "Universitets- og høyskolelektorer/-lærere",
+    "description": "",
+    "score": 1.0
+   }
+  ],
+  "jobtitle": "PhD Fellow in Arctic Microbial Ecology and Soil Microbiomes",
+  "link": "https://arbeidsplassen.nav.no/stillinger/stilling/de98fcac-aa08-4018-9b7d-aea238ca2c6e",
+  "employer": {
+   "name": "UiT The Arctic University of Norway",
+   "orgnr": "974757486",
+   "description": "",
+   "homepage": "https://uit.no/startsida"
+  },
+  "engagementtype": "Åremål",
+  "extent": "Heltid",
+  "starttime": "",
+  "positioncount": "1",
+  "sector": "Offentlig"
+ },
+ "sistEndret": "2026-12-07T08:21:27.8+01:00",
+ "status": "ACTIVE"
+}

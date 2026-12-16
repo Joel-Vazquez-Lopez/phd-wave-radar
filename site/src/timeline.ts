@@ -93,7 +93,7 @@ export function renderTimeline(labels: HTMLElement, plot: HTMLElement, rows: Row
       .filter((d) => d.date >= o.windowStart && d.date <= o.windowEnd);
 
     const sel = g.selectAll<SVGGElement, Dot>("g.dot").data(dots, (d) => d.key).join("g")
-      .attr("class", (d) => `dot dot-${d.state}`)
+      .attr("class", (d) => `dot dot-${d.state}${d.dim ? " dot-dim" : ""}`)
       .attr("transform", (d) => `translate(${x(date(d.date))},${top + PAD_Y + hash(d.key) * span})`);
     sel.filter((d) => d.state === "open").append("circle").attr("class", "ring").attr("r", 8)
       .attr("stroke", (d) => o.colourFor(d));

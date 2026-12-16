@@ -33,6 +33,34 @@ def is_phd(title: str) -> bool:
     return bool(PHD_RE.search(title)) or not OTHER_RE.search(title)
 
 
+def default_sources(root: Path, inst=None, taxonomy=None) -> list:
+    from radar.sources.us_programs import USPrograms
+
+    import os
+
+    from radar.sources.submissions import Submissions
+
+    from radar.sources.nav import NAV
+
+    srcs = []
+    if inst is not None and os.environ.get("RADAR_NAV", "1") != "0":
+        srcs.append(NAV(inst, taxonomy, token=os.environ.get("NAV_FEED_TOKEN")))
+    if (root / "data/reference/us_programs.csv").exists():
+        srcs.append(USPrograms(root / "data/reference/us_programs.csv"))
+    repo = os.environ.get("RADAR_REPO") or os.environ.get("GITHUB_REPOSITORY")
+    if repo:
+        doms = root / "data/reference/academic_domains.txt"
+        domains = {l.strip() for l in doms.read_text().splitlines() if l.strip() and not l.startswith("#")} if doms.exists() else set()
+        srcs.append(Submissions(repo, os.environ.get("GITHUB_TOKEN"), domains,
+                                root / "data/processed/approved_submissions.json"))
+    return srcs
+
+
+def extra_sources(root: Path, inst=None, taxonomy=None) -> list:
+    """Sources besides JobTech. Replaced in tests."""
+    return default_sources(root, inst, taxonomy)
+
+
 def _ym(s: str) -> date:
     y, m = s.split("-")
     return date(int(y), int(m), 1)
@@ -40,6 +68,22 @@ def _ym(s: str) -> date:
 
 def _when(p: Position) -> str:
     return p.deadline or p.posted
+
+
+def _valid(s: str | None) -> bool:
+    try:
+        date.fromisoformat(s or "")
+        return True
+    except ValueError:
+        return False
+
+
+def _dates_ok(p: Position) -> bool:
+    """A position from any source with an unreadable date is skipped, never allowed to stop the build."""
+    ok = _valid(p.posted) and (p.deadline is None or _valid(p.deadline))
+    if not ok:
+        print(f"skipped {p.id}: bad date (posted={p.posted!r}, deadline={p.deadline!r})")
+    return ok
 
 
 def _history(ps: list[Position], fields: list[dict], insts: list[dict]) -> dict:
@@ -66,6 +110,7 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
     ap.add_argument("--out-root", default=str(ROOT))
     ap.add_argument("--cache", default=str(ROOT / "pipeline" / ".cache" / "jobtech"))
     ap.add_argument("--no-embed", action="store_true")
+    ap.add_argument("--no-translate", action="store_true")
     a = ap.parse_args(argv)
 
     root, today = Path(a.out_root), date.fromisoformat(a.today)
@@ -82,8 +127,15 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
     if a.live:
         hits += jobtech.fetch_live(client)
 
-    ps = dedupe(p for p in (normalize(h, inst, taxonomy) for h in hits if h.get("publication_date"))
-                if is_phd(p.title))
+    ps = [p for p in (normalize(h, inst, taxonomy) for h in hits if h.get("publication_date")) if is_phd(p.title)]
+    for src in extra_sources(root, inst, taxonomy):
+        try:
+            got = src.fetch(client, today)
+            print(f"{src.name}: {len(got)} positions")
+            ps += got
+        except Exception as e:  # one broken source must not stop the weekly update
+            print(f"{src.name}: skipped ({type(e).__name__}: {e})")
+    ps = [p for p in dedupe(ps) if _dates_ok(p)]
     missing = [i for i, p in enumerate(ps) if not p.fields]
     if missing and not a.no_embed:
         from dataclasses import replace
@@ -94,6 +146,10 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
         labels = clf.classify_many([(ps[i].title, ps[i].snippet) for i in missing])
         for i, lab in zip(missing, labels):
             ps[i] = replace(ps[i], fields=lab)
+    if not a.no_translate:
+        from radar.translate import Translator
+
+        ps = Translator(root / "data/processed/translations.jsonl").translate(ps)
     ps.sort(key=lambda p: (p.posted, p.id))
 
     fields = [{"id": f["id"], "label": f["label"], "parent": f["parent"]} for f in taxonomy]
@@ -102,10 +158,17 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
 
     out = root / "site/public/data"
     out.mkdir(parents=True, exist_ok=True)
+    recent = [p for p in ps if _when(p) >= cutoff]
     (out / "positions.json").write_text(json.dumps({
         "generated": today.isoformat(), "fields": fields, "institutions": insts,
-        "positions": [to_json(p) for p in ps if _when(p) >= cutoff],
+        "positions": [to_json(p) for p in recent],
     }, ensure_ascii=False, separators=(",", ":")))
+    if not a.no_embed:
+        from radar.embed import load_model, write_embeddings, write_field_embeddings
+
+        model = load_model()
+        write_embeddings(recent, out / "embeddings.bin", model)
+        write_field_embeddings(taxonomy, out / "fields_emb.json", model)
     (out / "history.json").write_text(json.dumps(_history(ps, fields, insts), separators=(",", ":")))
     ds = root / "data/processed"
     ds.mkdir(parents=True, exist_ok=True)
