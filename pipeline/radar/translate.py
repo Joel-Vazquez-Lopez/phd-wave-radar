@@ -1,15 +1,18 @@
 """Titles and snippets into English with free open MarianMT (opus-mt) models.
 
 Results are cached by position id in a JSONL file, so each ad is translated once.
-English and bilingual ("xx+en") ads are left as they are.
+English and bilingual ("xx+en") ads keep their text; only a title left in another
+language is translated.
 """
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import replace
 from pathlib import Path
 from typing import Callable
 
+from radar.extract.language import detect_lang
 from radar.schema import Position
 
 LANG_NAMES = {"sv": "Swedish", "de": "German", "nl": "Dutch", "da": "Danish", "no": "Norwegian", "fi": "Finnish"}
@@ -46,6 +49,19 @@ def needs_translation(p: Position) -> bool:
     return p.lang != "en" and not p.lang.endswith("+en")
 
 
+ENGLISH_TITLE = re.compile(r"\b(phd|ph\.d|doctoral|doctorate|student|students|position|positions|candidate|fellow|in|of|and|for|the|with|on)\b", re.I)
+
+
+def title_source(p: Position) -> str | None:
+    """Language to translate just the title from, for ads whose body is (partly) English."""
+    if needs_translation(p):
+        return None
+    if p.lang.endswith("+en"):
+        return None if ENGLISH_TITLE.search(p.title) else p.lang.split("+")[0]
+    lang = detect_lang(p.title)
+    return None if lang.endswith("en") else lang
+
+
 class Translator:
     def __init__(self, cache_path: Path, run: Callable[[str, list[str]], list[str]] | None = None):
         self.cache_path = Path(cache_path)
@@ -59,10 +75,20 @@ class Translator:
 
     def translate(self, ps: list[Position]) -> list[Position]:
         todo: dict[str, list[Position]] = {}
+        title_only: dict[str, list[Position]] = {}
         for p in ps:
-            if needs_translation(p) and p.id not in self.cache:
+            if p.id in self.cache:
+                continue
+            if needs_translation(p):
                 todo.setdefault(p.lang, []).append(p)
+            elif src := title_source(p):
+                title_only.setdefault(src, []).append(p)
         new = []
+        for lang, group in title_only.items():
+            for p, t in zip(group, self.run(lang, [p.title for p in group])):
+                r = {"id": p.id, "title_en": t, "snippet_en": "", "from": lang}
+                self.cache[p.id] = r
+                new.append(r)
         for lang, group in todo.items():
             titles = self.run(lang, [p.title for p in group])
             snippets = self.run(lang, [p.snippet or "" for p in group])
@@ -81,7 +107,7 @@ class Translator:
             tmp.replace(self.cache_path)
         out = []
         for p in ps:
-            r = self.cache.get(p.id) if needs_translation(p) else None
+            r = self.cache.get(p.id) if needs_translation(p) or title_source(p) else None
             out.append(replace(p, title_en=r["title_en"], snippet_en=r["snippet_en"] or p.snippet) if r
                        else replace(p, title_en=p.title, snippet_en=p.snippet))
         return out
