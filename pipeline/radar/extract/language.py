@@ -13,6 +13,8 @@ STOP = {
     "fi": "ja on että ei se hän olla tai sekä myös tutkimus tehtävä haemme hakijalla tulee ryhmä yliopisto vuotta kesto".split(),
 }
 STOP = {k: set(v) for k, v in STOP.items()}
+# a word that is also English ("in", "is", "over") says nothing about the other language
+STOP = {k: (v if k == "en" else v - STOP["en"]) for k, v in STOP.items()}
 BOTH_MIN = 0.25
 
 

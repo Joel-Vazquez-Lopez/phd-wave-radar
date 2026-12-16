@@ -63,7 +63,7 @@ def test_build_skips_failing_source(tmp_path, monkeypatch):
 
         def fetch(self, client, today):
             raise RuntimeError("site down")
-    monkeypatch.setattr(build, "extra_sources", lambda root: [Boom(), *build.default_sources(root)])
+    monkeypatch.setattr(build, "extra_sources", lambda root, inst=None, tax=None: [Boom(), *build.default_sources(root)])
     rc = build.main(["--from", "2016-03", "--to", "2016-03", "--today", "2026-12-01", "--out-root", str(tmp_path),
                      "--cache", str(tmp_path / "cache"), "--no-embed", "--no-translate"], client=client())
     assert rc == 0

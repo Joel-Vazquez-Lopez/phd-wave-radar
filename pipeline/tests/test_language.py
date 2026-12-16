@@ -35,3 +35,7 @@ def test_danish():
 
 def test_finnish():
     assert detect_lang(FI) == "fi"
+
+
+def test_english_words_shared_with_dutch_do_not_count_as_dutch():
+    assert detect_lang("PhD Fellow in Arctic Microbial Ecology. We seek a PhD fellow in Arctic microbial ecology. The position is for four years.") == "en"

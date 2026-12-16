@@ -33,14 +33,18 @@ def is_phd(title: str) -> bool:
     return bool(PHD_RE.search(title)) or not OTHER_RE.search(title)
 
 
-def default_sources(root: Path) -> list:
+def default_sources(root: Path, inst=None, taxonomy=None) -> list:
     from radar.sources.us_programs import USPrograms
 
     import os
 
     from radar.sources.submissions import Submissions
 
+    from radar.sources.nav import NAV
+
     srcs = []
+    if inst is not None and os.environ.get("RADAR_NAV", "1") != "0":
+        srcs.append(NAV(inst, taxonomy, token=os.environ.get("NAV_FEED_TOKEN")))
     if (root / "data/reference/us_programs.csv").exists():
         srcs.append(USPrograms(root / "data/reference/us_programs.csv"))
     repo = os.environ.get("RADAR_REPO") or os.environ.get("GITHUB_REPOSITORY")
@@ -51,9 +55,9 @@ def default_sources(root: Path) -> list:
     return srcs
 
 
-def extra_sources(root: Path) -> list:
+def extra_sources(root: Path, inst=None, taxonomy=None) -> list:
     """Sources besides JobTech. Replaced in tests."""
-    return default_sources(root)
+    return default_sources(root, inst, taxonomy)
 
 
 def _ym(s: str) -> date:
@@ -107,7 +111,7 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
         hits += jobtech.fetch_live(client)
 
     ps = [p for p in (normalize(h, inst, taxonomy) for h in hits if h.get("publication_date")) if is_phd(p.title)]
-    for src in extra_sources(root):
+    for src in extra_sources(root, inst, taxonomy):
         try:
             got = src.fetch(client, today)
             print(f"{src.name}: {len(got)} positions")
