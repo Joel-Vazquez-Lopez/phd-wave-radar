@@ -1,0 +1,53 @@
+import { toDays } from "./dates";
+import type { Dot, Field, Institution } from "./types";
+
+const fmt = (iso: string) =>
+  new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string | null, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+export function renderCard(root: HTMLElement, d: Dot, fields: Field[], insts: Institution[], onClose: () => void): void {
+  const p = d.position!;
+  const inst = insts.find((i) => i.id === p.institution_id);
+  const labels = p.fields.map((id) => fields.find((f) => f.id === id)?.label).filter(Boolean) as string[];
+  root.replaceChildren();
+
+  const close = el("button", "card-close", "Close");
+  close.type = "button";
+  close.addEventListener("click", onClose);
+
+  const status = d.state === "open" ? (p.deadline ? `Open until ${fmt(p.deadline)}` : "Open, no deadline given")
+                                    : (p.deadline ? `Closed ${fmt(p.deadline)}` : "Closed");
+  const facts = el("dl", "card-facts");
+  const add = (k: string, v: string) => { facts.append(el("dt", null, k), el("dd", null, v)); };
+  add("University", inst ? inst.name : p.institution_name);
+  if (labels.length) add("Field", labels.join(", "));
+  add("Posted", fmt(p.posted));
+  if (p.deadline) add("Open for", `${toDays(p.deadline) - toDays(p.posted)} days`);
+  if (p.n_positions > 1) add("Positions", String(p.n_positions));
+  add("Found on", "Platsbanken (Arbetsförmedlingen)");
+
+  const actions = el("div", "card-actions");
+  if (d.state === "open") {
+    const a = el("a", "apply", "Apply");
+    a.href = p.apply_url ?? p.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    actions.append(a);
+  }
+  const orig = el("a", "original", "Read the original ad");
+  orig.href = p.url;
+  orig.target = "_blank";
+  orig.rel = "noopener";
+  actions.append(orig);
+
+  root.append(close, el("p", `card-status card-status-${d.state}`, status), el("h2", "card-title", p.title),
+              facts, p.snippet ? el("p", "card-snippet", p.snippet) : "", actions);
+  root.hidden = false;
+  close.focus();
+}

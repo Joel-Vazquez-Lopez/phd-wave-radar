@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhD Wave Radar: when PhD positions open</title>
+  <meta name="description" content="Every PhD position posted in Sweden since 2016 on one timeline: what is open now, and when new positions usually appear.">
+</head>
+<body>
+  <header class="masthead">
+    <p class="wordmark">PhD Wave Radar</p>
+    <h1 id="headline">Loading positions…</h1>
+    <p id="standfirst" class="standfirst"></p>
+  </header>
+
+  <section class="controls" aria-label="Filters">
+    <details class="picker">
+      <summary><span class="picker-name">Country</span> <span>Sweden</span></summary>
+      <div class="picker-body">
+        <label class="field"><input type="checkbox" checked disabled> Sweden</label>
+        <p id="coming" class="muted"></p>
+      </div>
+    </details>
+    <details class="picker">
+      <summary><span class="picker-name">Field</span> <span id="fields-summary">All fields</span></summary>
+      <div class="picker-body">
+        <button type="button" id="clear-fields" class="text-button">Show all fields</button>
+        <div id="fields" class="fields"></div>
+      </div>
+    </details>
+    <div class="years">
+      <label for="year-from">Past years shown</label>
+      <select id="year-from"></select>
+      <span aria-hidden="true">to</span>
+      <label for="year-to" class="sr-only">to</label>
+      <select id="year-to"></select>
+    </div>
+    <fieldset class="rows-toggle">
+      <legend class="sr-only">Rows</legend>
+      <label><input type="radio" name="rows" value="institution"> Universities</label>
+      <label><input type="radio" name="rows" value="country"> Countries</label>
+    </fieldset>
+    <div class="nav">
+      <button type="button" id="prev" aria-label="Back one month">‹</button>
+      <button type="button" id="to-today">Today</button>
+      <button type="button" id="next" aria-label="Forward one month">›</button>
+    </div>
+  </section>
+
+  <main class="timeline">
+    <div id="labels" class="labels" aria-hidden="true"></div>
+    <div id="plot" class="plot" tabindex="0" aria-label="Timeline, scroll sideways to move through the months"></div>
+  </main>
+  <div id="legend" class="legend"></div>
+  <p id="note" class="note" hidden>Some of your choices have fewer than three years of past positions, so no expected positions are shown for them.</p>
+
+  <aside id="card" class="card" hidden aria-live="polite"></aside>
+
+  <footer class="footer">
+    <p><span id="total"></span> PhD positions posted in Sweden since <span id="since"></span>, from Arbetsförmedlingen's open job-ad data (JobTech). Updated weekly, last on <span id="updated"></span>.</p>
+    <p>Fields and some deadlines are read from the ad text by software and can be wrong. Expected positions are an average of past years, not announced positions.</p>
+    <p><a href="./data/positions.json">Download the recent positions (JSON)</a></p>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
