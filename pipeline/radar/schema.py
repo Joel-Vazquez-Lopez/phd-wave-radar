@@ -1,0 +1,42 @@
+"""The one record type every source is normalized into."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+SNIPPET_MAX = 300
+
+
+@dataclass(frozen=True)
+class Position:
+    id: str
+    source: str
+    kind: str  # "ad" | "program" | "professor"
+    title: str
+    institution_id: str | None
+    institution_name: str
+    country: str  # ISO 3166 alpha-2
+    fields: tuple[str, ...]
+    lang: str  # "sv" | "en" | "sv+en"
+    posted: str  # YYYY-MM-DD
+    deadline: str | None  # YYYY-MM-DD
+    url: str
+    apply_url: str | None
+    n_positions: int
+    snippet: str
+
+
+def _truncate(text: str) -> str:
+    if len(text) <= SNIPPET_MAX:
+        return text
+    return text[: SNIPPET_MAX - 1].rstrip() + "…"
+
+
+def to_json(p: Position) -> dict:
+    d = asdict(p)
+    d["fields"] = list(p.fields)
+    d["snippet"] = _truncate(p.snippet)
+    return d
+
+
+def from_json(d: dict) -> Position:
+    return Position(**{**d, "fields": tuple(d["fields"])})
