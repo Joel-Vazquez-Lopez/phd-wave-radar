@@ -32,8 +32,10 @@ jobs:
             ~/.cache/huggingface
           key: radar-cache-${{ github.run_id }}
           restore-keys: radar-cache-
-      - name: Install
-        run: pip install -e "pipeline[dev]"
+      - name: Install (CPU-only torch keeps the job small)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e "pipeline[dev]"
       - name: Test
         working-directory: pipeline
         run: pytest -q -m "not slow"
