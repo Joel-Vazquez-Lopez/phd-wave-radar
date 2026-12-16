@@ -1,0 +1,56 @@
+{
+ "total": {
+  "value": 102
+ },
+ "hits": [
+  {
+   "id": "d605249334cefcfd2bee169b62815f34414d3ba5",
+   "original_id": null,
+   "headline": "Doktorand i Naturgeografi ",
+   "publication_date": "2016-03-31T00:00:00",
+   "application_deadline": "2016-05-02T23:59:59",
+   "last_publication_date": "2016-05-02T23:59:59",
+   "webpage_url": "https://arbetsformedlingen.se/platsbanken/annonser/d605249334cefcfd2bee169b62815f34414d3ba5",
+   "number_of_vacancies": 1,
+   "employer": {
+    "phone_number": null,
+    "email": null,
+    "url": null,
+    "organization_number": null,
+    "name": "Stockholms universitet",
+    "workplace": null
+   },
+   "application_details": {
+    "information": null,
+    "reference": null,
+    "email": null,
+    "via_af": null,
+    "url": null,
+    "other": null
+   },
+   "description": {
+    "text": "vid Institutionen för Naturgeografi.Sista ansökningsdag: 2016-05-02.Projektbeskrivning Vi söker en kandidat för en doktorandanställning i naturgeografi med fokus på analys av paleoklimatarkiv i området runt Nordatlanten vid övergången senglacial till tidig holocen tid (ca 14 000-8000 BP) .Tidssynkrona tefralager kommer att användas för att korrelera dessa arkiv med hög precision och resultaten kommer att vara viktiga för att testa hypoteser om klimatets växlingar skett i fas eller om förändringarna skett med tidsförskjutning och med olika intensitet.Projeketet kommer att utföras vid enheten för Klimatvetenskap och kvartärgeologi vid Institutionen för naturgeografi.Behörighetskrav Grundläggande behörighet har den som avlagt examen på avancerad nivå, fullgjort kursfordringar om minst 240 högskolepoäng, varav minst 60 högskolepoäng på avancerad nivå, eller på annat sätt inom eller utom landet förvärvat i huvudsak motsvarande kunskaper.För särskild behörighet gäller enligt den allmänna studieplanen för utbildning på forskarnivå inom ämnet naturgeografi.För att antas till denna doktorandanställning behöver du ha avlagt examen på avancerad nivå, fullgjort kursfordringar om minst 240 högskolepoäng, varav minst 60 högskolepoäng på avancerad nivå, eller på annat sätt inom eller utom landet förvärvat i huvudsak motsvarande kunskaper, i geovetenskap, biologisk-geovetenskaplig, miljövetenskap eller annan relevant natur- eller teknikvetenskap.Som doktorand får endast den anställas som ant"
+   },
+   "workplace_address": {
+    "municipality": null,
+    "municipality_code": "0180",
+    "municipality_concept_id": null,
+    "region": null,
+    "region_code": null,
+    "region_concept_id": null,
+    "country": "",
+    "country_code": null,
+    "country_concept_id": null,
+    "street_address": null,
+    "postcode": null,
+    "city": "Stockholm",
+    "coordinates": null
+   },
+   "occupation": {
+    "concept_id": "Pgpp_B8P_wot",
+    "label": "Doktorand",
+    "legacy_ams_taxonomy_id": "7589"
+   }
+  }
+ ]
+}

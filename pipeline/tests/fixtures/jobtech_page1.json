@@ -1,0 +1,105 @@
+{
+ "total": {
+  "value": 102
+ },
+ "hits": [
+  {
+   "id": "3b864c9a3a75e368ca072a7c518b306536c149d5",
+   "original_id": null,
+   "headline": "Doktorand i fysikalisk kemi",
+   "publication_date": "2016-03-31T00:00:00",
+   "application_deadline": "2016-04-21T23:59:59",
+   "last_publication_date": "2016-04-21T23:59:59",
+   "webpage_url": "https://arbetsformedlingen.se/platsbanken/annonser/3b864c9a3a75e368ca072a7c518b306536c149d5",
+   "number_of_vacancies": 1,
+   "employer": {
+    "phone_number": null,
+    "email": null,
+    "url": null,
+    "organization_number": null,
+    "name": "Lunds universitet, Naturvetenskapliga fakulteten, kemiska institutionen",
+    "workplace": null
+   },
+   "application_details": {
+    "information": null,
+    "reference": null,
+    "email": null,
+    "via_af": null,
+    "url": null,
+    "other": null
+   },
+   "description": {
+    "text": "Lunds universitet grundades 1666 och rankas återkommande bland ett av världens 100 främsta lärosäten.Här finns 41 000 studenter och 6 900 medarbetare i Lund, Helsingborg och Malmö.Vi förenas i vår strävan att förstå, förklara och förbättra vår värld och människors villkor.Vid Naturvetenskapliga fakulteten bedrivs forskning och utbildning inom biologi, astronomi, fysik, geovetenskap, kemi, matematik och miljövetenskap.Verksamheten bedrivs vid tio institutioner samlade inom norra universitetsområdet.Fakulteten har ca 1900 studenter, 330 forskarstuderande och 700 anställda.Arbetsuppgifter Detta projekt fokuserar på biofysikaliska aspekter av bioteknologiskt driven forskning på hemicellulosa.Denna polysackarid är en av Sveriges största förnybara resurser som utgör 25% av träråvaran.I skogsindustrin åker hemicellulosa för närvarande ut i industriella avfallsströmmar, delvis för att dess potential inte är tillräckligt utforskad.I det av SSF stödda ramprojektet BIOFUNC kommer vi att utveckla hållbara processer för att modifiera hemicellulosa-strukturen och därigenom omvandla den till en mångsidig förnybar resurs för nya högpresterande produkter.Resultatet blir nya tensider och en ny familj av polymerer med speciella funktioner (t ex kontrollerad nedbrytbarhet, cellulosa / trä / yta vidhäftningsförmåga).Denna speciella del av BIOFUNC projektet är inriktat på yt- och kolloidkemiska aspekter av de nya polymererna/tensiderna där nära samarbete med andra parter, biokemi och strukturell e"
+   },
+   "workplace_address": {
+    "municipality": null,
+    "municipality_code": "1281",
+    "municipality_concept_id": null,
+    "region": null,
+    "region_code": null,
+    "region_concept_id": null,
+    "country": "",
+    "country_code": null,
+    "country_concept_id": null,
+    "street_address": null,
+    "postcode": null,
+    "city": "Lund",
+    "coordinates": null
+   },
+   "occupation": {
+    "concept_id": "Pgpp_B8P_wot",
+    "label": "Doktorand",
+    "legacy_ams_taxonomy_id": "7589"
+   }
+  },
+  {
+   "id": "8f579b3507ee3830a9657aee97d28ca74bbbb74c",
+   "original_id": null,
+   "headline": "Doktorand i Biologi",
+   "publication_date": "2016-03-31T00:00:00",
+   "application_deadline": "2016-04-29T23:59:59",
+   "last_publication_date": "2016-04-29T23:59:59",
+   "webpage_url": "https://arbetsformedlingen.se/platsbanken/annonser/8f579b3507ee3830a9657aee97d28ca74bbbb74c",
+   "number_of_vacancies": 1,
+   "employer": {
+    "phone_number": null,
+    "email": null,
+    "url": null,
+    "organization_number": null,
+    "name": "Lunds universitet, Naturvetenskapliga fakulteten, biologiska institutionen",
+    "workplace": null
+   },
+   "application_details": {
+    "information": null,
+    "reference": null,
+    "email": null,
+    "via_af": null,
+    "url": null,
+    "other": null
+   },
+   "description": {
+    "text": "Lunds universitet grundades 1666 och rankas återkommande bland ett av världens 100 främsta lärosäten. Här finns 41 000 studenter och 6 900 medarbetare i Lund, Helsingborg och Malmö. Vi förenas i vår strävan att förstå, förklara och förbättra vår värld och människors villkor. Vid Naturvetenskapliga fakulteten bedrivs forskning och utbildning inom biologi, astronomi, fysik, geovetenskap, kemi, matematik och miljövetenskap. Verksamheten bedrivs vid tio institutioner samlade inom norra universitetsområdet. Fakulteten har ca 1900 studenter, 330 forskarstuderande och 700 anställda. Projektbeskrivning Evolution av könskromosomer Könskromosomer har fascinerat forskare ända sedan de upptäcktes för mer än 100 år sedan. Men trots denna långvariga fascination är många aspekter av deras biologi fortfarande dåligt kända. En avgörande orsak till denna kunskapsbrist är att många könskromosomer bildades för riktigt länge sedan och att de har blivit kraftigt nedbrutna över tid. Exempelvis är både däggdjurens Y-kromosom och fåglarnas W kraftigt nedbrutna. Att det genetiska material man vill studera brutits ner och till och med försvunnit förhindrar förstås detaljerade evolutionära analyser. Bristen på djupare kunskap inom forskningsfältet äventyrar vår förståelse av exempelvis könsbestämning och sexuell reproduktion, två grundläggande processer i en organisms liv. Detta doktorandprojekt är inriktat på tättingar i överfamiljen Sylvioidea. Det som gör Sylvioidea så spännande inom könskromosomsfor"
+   },
+   "workplace_address": {
+    "municipality": null,
+    "municipality_code": "1281",
+    "municipality_concept_id": null,
+    "region": null,
+    "region_code": null,
+    "region_concept_id": null,
+    "country": "",
+    "country_code": null,
+    "country_concept_id": null,
+    "street_address": null,
+    "postcode": null,
+    "city": "Lund",
+    "coordinates": null
+   },
+   "occupation": {
+    "concept_id": "Pgpp_B8P_wot",
+    "label": "Doktorand",
+    "legacy_ams_taxonomy_id": "7589"
+   }
+  }
+ ]
+}
